@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutroom • Video editor</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutroom 1.1 · Classic</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI",sans-serif;color:#e7ecee;background:#101416;color-scheme:dark}nav,header,.row,.tabs,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav,header{padding:14px 2vw;border-bottom:1px solid #30373b}nav{background:#161b1e}nav strong{font-size:21px;letter-spacing:-.8px;margin-right:15px}nav strong:before{content:'◩';color:#bcf578;margin-right:10px}header{padding-block:9px;justify-content:center;gap:14px}button,.btn,select,input,textarea{color:inherit;background:#232b30;border:1px solid #38444a;padding:9px 13px;border-radius:8px;font:inherit;max-width:100%}select{max-width:32vw}button,.btn{font-weight:600;cursor:pointer;text-decoration:none;font-size:13px}button:hover,.btn:hover,button.on{color:#c3f68d;border-color:#94c75c;background:#253524}button.primary,.primary{background:#bcf578;color:#182316;border-color:transparent}button:disabled{opacity:.45;cursor:wait}header button{background:none;border-color:transparent;color:#a7b3b9;padding:9px 21px}.push{margin-left:auto}#status{color:#b3c3c9;font-size:13px;max-width:43vw;overflow-wrap:anywhere}#status.err{color:#ffab91}main{display:grid;gap:12px;padding:14px;grid-template-columns:1.05fr 1.6fr .83fr;height:calc(100dvh - 130px)}main.duo{grid-template-columns:1.25fr 1fr}main.review{grid-template-columns:1.7fr 1fr}section,article{background:#191f22;border:1px solid #30393e;border-radius:14px;padding:20px;overflow:auto;min-width:0}article{background:#20282c;margin-top:14px;border-radius:10px;padding:14px}h1,h2,h3{line-height:1.2;letter-spacing:-.03em;margin:6px 0 15px}h1{font-size:28px}h2{font-size:21px}h3{font-size:17px}small,label{font-size:12px;color:#adbac0}small{color:#b6e787;text-transform:uppercase;font-weight:700;letter-spacing:1.2px}p{color:#adbcc3;margin:8px 0 14px;overflow-wrap:anywhere}a{color:#c2ee96}video,img{max-width:100%;background:#090b0c;object-fit:contain;border-radius:9px}video#player{display:block;width:100%;max-height:49vh;aspect-ratio:16/9;margin:10px 0}audio{width:100%}#script,.context{font:18px/1.95 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}#script span{cursor:pointer;border-radius:3px}#script span:hover,.current{box-shadow:0 2px #c0fe83}.cut{color:#829199;text-decoration:line-through}.flag{background:#59441c;color:#ffdf83}.assigned{background:#255449}.sel,mark,::selection{color:#142111;background:#c3f591}.toolbar{position:sticky;top:-20px;z-index:1;background:#191f22;padding:12px 0}.toolbar button,.tabs button{padding:6px 9px}.good{color:#aff58d}.bad{color:#ffad9f}textarea,input[type=text],input:not([type]){width:100%;margin:6px 0}textarea{resize:vertical;min-height:70px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.grid article{margin:0}.grid video,.grid img,.asset{width:100%;height:150px}.grid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid p{font-size:12px}.drop{border:1px dashed #557163;padding:13px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}.context{max-height:240px;overflow:auto;font-size:16px}hr{border:none;border-bottom:1px solid #374147;margin:20px 0}.welcome{grid-column:1/-1;width:min(690px,96%);margin:auto;padding:48px}#quote{overflow-wrap:anywhere;max-height:110px;overflow:auto}.rule{display:block;height:6px;background:#324138;border-radius:9px;margin:14px 0}.rule i{display:block;background:#baf385;height:100%;border-radius:9px}form input{flex:1;min-width:0}.ref{width:100%;height:110px;cursor:grab}article .row+input{margin-top:12px}#veil{display:none;position:fixed;inset:0;z-index:5;background:#101416e8;place-items:center;text-align:center}#veil div{max-width:520px}progress{accent-color:#bcf578;width:260px}
 @media(max-width:960px){main,main.duo,main.review{height:auto;display:flex;flex-direction:column}header button{padding:7px}section{max-height:85vh}#status{max-width:90vw}main:not(.duo):not(.review) section:nth-child(2){order:-1}}
@@ -318,6 +318,22 @@ body.first{background:#0e1823;color:#eff6ff;--blue:#8cc7ff;--line:#2c4052}
 .stockRow button{padding:6px 9px;font-size:12px}
 .stockRow small{font-size:10px;letter-spacing:.4px;color:#9fb7c9}
 .stockRow.picked,.stockRow.picked button{background:#173637;color:#90f2d6;border-color:#81dabe}
+#script{--mint:#80e4bf;--surface:#142331;--edge:#36536a}
+.first #script span.current,.first #script span.current:hover{
+ border-radius:5px;box-shadow:0 2px 0 var(--mint),0 0 0 2px color-mix(in srgb,var(--mint) 12%,transparent);
+ box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+.first #script span.current:not(.flag):not(.sel):not(.cut){
+ color:var(--mint);background:color-mix(in srgb,var(--mint) 14%,var(--surface))
+}
+.first #script span.current:is(.flag,.sel){outline:1px solid var(--mint);outline-offset:1px}
+#transport{border-radius:50%;width:30px;height:30px;display:grid;place-items:center;padding:0;font-size:12px}
+#followWord{width:79px;font-weight:600}
+#followWord[aria-pressed=true]{color:#086448;background:#d6f5ea}
+[data-theme=dark] #followWord[aria-pressed=true]{background:#20362f;color:#96e7cb}
+#followWord[aria-pressed=false]{border-color:var(--edge)}
+#followWord[aria-pressed=true],[data-theme=dark] #followWord[aria-pressed=true]{background:#a8dcff;color:#102c42;border-color:#c4e7ff;font-weight:650}
+#followWord[aria-pressed=true]:hover{background:#c3e7ff}
 </style><nav><strong>Cutroom</strong><button id="videos" aria-haspopup="dialog">▤　Videos ▾</button><button id="projects" aria-haspopup="dialog">Select a video</button><button id="new">＋ New video</button><span class="push" id="status">Local workspace</span></nav>
 <header id="steps"></header><main id="main"></main><div id="veil"><div><small>Working locally</small><h2 id="progress"></h2><progress></progress></div></div>
 <script>
@@ -496,8 +512,60 @@ async function connectPreview(v,id,version){
  }
  }catch(e){if(v.isConnected){timer.textContent=e.message;msg(e.message,true)}}
 }
+function transcriptFollower(v){
+ const area=$('workspace'),script=$('script'),bar=area.querySelector('.toolbar'),dock=$('highlightDock')
+ const toggle=$('followWord'),transport=$('transport')
+ let following=true,frame=0
+ function setFollow(on){
+ following=on
+ toggle.setAttribute('aria-pressed',String(on))
+ toggle.textContent=on?'Following':'Follow'
+ toggle.title=on?'Pause automatic scrolling':'Return to the spoken word'
+ if(!on)cancelAnimationFrame(frame)
+ }
+ function follow(word){
+ if(!word||!following||!area.isConnected||document.querySelector('dialog[open]'))return
+ const mobile=getComputedStyle(area).overflowY==='visible'
+ const view=area.getBoundingClientRect(),r=word.getBoundingClientRect()
+ const top=(mobile?0:Math.max(0,view.top))+bar.offsetHeight+dock.offsetHeight+10
+ const bottom=(mobile?innerHeight:Math.min(innerHeight,view.bottom))-12
+ const room=bottom-top
+ if(room<r.height)return
+ const mid=r.top+r.height/2
+ if(mid>=top+r.height/2&&mid<=bottom-Math.min(60,room*.22))return
+ const scroller=mobile?document.scrollingElement:area
+ const delta=mid-(top+room*.52)
+ cancelAnimationFrame(frame)
+ const from=scroller.scrollTop,start=performance.now()
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(310,160+Math.abs(delta)*.36)
+ function tick(now){
+ if(!following||!area.isConnected)return
+ const t=duration?Math.min(1,(now-start)/duration):1
+ scroller.scrollTop=from+delta*(1-(1-t)**3)
+ if(t<1)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+ }
+ function manual(){if(!v.paused&&following)setFollow(false)}
+ area.addEventListener('wheel',e=>{if(e.deltaY&&!dock.contains(e.target))manual()},{passive:true})
+ area.addEventListener('touchmove',manual,{passive:true})
+ area.addEventListener('pointerdown',e=>{if(script.contains(e.target)||e.target===area)manual()})
+ area.addEventListener('keydown',e=>{if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown'].includes(e.key))manual()})
+ toggle.onclick=()=>{setFollow(!following);if(following)follow(script.querySelector('.current'))}
+ transport.onclick=()=>v.paused?v.play().catch(()=>msg('Wait for playback to load.',true)):v.pause()
+ function sync(){
+ const label=v.paused?'Play':'Pause'
+ transport.title=label;transport.setAttribute('aria-label',label)
+ transport.textContent=v.paused?'▶':'Ⅱ'
+ }
+ v.addEventListener('play',()=>{sync();follow(script.querySelector('.current'))})
+ v.addEventListener('pause',()=>{sync();cancelAnimationFrame(frame)})
+ setFollow(true)
+ return follow
+}
 function playback(final=false){
  let v=$('player'),last=-1,raf=0
+ const follow=page===1&&$('followWord')?transcriptFollower(v):null
  ;[1,1.1,2].forEach((s,i)=>on('rate'+i,()=>{v.defaultPlaybackRate=v.playbackRate=s;for(let j=0;j<3;j++)$('rate'+j).classList.toggle('on',i===j)}))
  function update(){
  cancelAnimationFrame(raf)
@@ -508,7 +576,11 @@ function playback(final=false){
  let left=0,right=p.words.length
  while(left<right){let mid=(left+right)>>1;if(p.words[mid].b<=f)left=mid+1;else right=mid}
  let i=left<p.words.length&&p.words[left].a<=f&&!p.words[left].cut?left:-1
- if(i!==last){$('w'+last)?.classList.remove('current');$('w'+i)?.classList.add('current');last=i}}
+ const word=$('w'+i)
+ if(i!==last||(word&&!word.classList.contains('current'))){
+ $('w'+last)?.classList.remove('current');word?.classList.add('current');last=i
+ if(!v.paused)follow?.(word)
+ }}
  if(!v.paused)raf=requestAnimationFrame(update)
  }
  v.onplay=update;v.onpause=update;v.onseeked=update
@@ -553,6 +625,7 @@ function paint(){
  let s=sel&&i>=sel.i&&i<=sel.j?'sel':w.cut?'cut':p.scenes.some(s=>s.i<=i&&i<=s.j)?'assigned':''
  if(page===1&&w.flag&&!w.cut)s+=' flag'
  if(w.auto&&w.cut)s+=' auto'
+ if(w.auto==='retake'&&w.cut)s+=' retake'
  if(!w.cut&&w.confidence<.55)s+=' uncertain'
  return '<span '+(marks.has(i)?'data-mark="'+marks.get(i)+'" '+(marks.get(i)>99?'data-long ':''):'')+'id="w'+i+'" data-i="'+i+'" class="'+s+'">'+esc(w.t)+'</span> '
  }).join('')
@@ -751,6 +824,23 @@ function edit(){
  installReviewMenu()
  refreshReviewQueue()
  if($('uncut'))on('uncut',()=>{if(confirm('Create a separate uncut project from the original video? Your edits stay in this project.'))task(async()=>{await request('uncut-copy',{});await watch(1)})})
+ const removed=p.words.filter(w=>w.auto==='retake'&&w.cut)
+ if(removed.length){
+ const b=$('restoreTakes')
+ b.hidden=false;b.textContent='Restore takes ('+new Set(removed.map(w=>w.group)).size+')'
+ b.title='Bring back earlier sentences without restoring other cuts'
+ b.onclick=()=>mutate(d=>{for(const w of d.words)if(w.auto==='retake'&&w.cut){w.cut=false;w.flag=!!w.reviewBefore}})
+ }
+ if(p.retakes?.length){
+ const b=$('takes')
+ b.hidden=false;b.textContent='Remove retakes ('+p.retakes.length+')'
+ b.title=p.retakes.map(([i,end])=>words(i,end-1)).join(' · ')
+ b.onclick=()=>task(async()=>{
+ const previous=structuredClone(payload())
+ await save('clear-retakes',{})
+ undo.push(previous)
+ })
+ }
  let automatic=p.words.filter(w=>w.auto&&w.cut)
  if(automatic.length){
  $('restoreAuto').hidden=false
@@ -2152,20 +2242,20 @@ function firstPage(){
  $('main').innerHTML=`<section id="workspace"><h1>Which words need something on screen?</h1>
  ${cleanupSummary()}<p>Click a word or drag across a phrase. Choose a style on the right or drag it onto the words.</p>
  ${player()}
- <div class="toolbar"><button id="cut" class="bad">× Cut</button><button id="keep" class="good">✓ Keep</button><button id="nextFlag">Review yellow</button><button id="remaining" aria-haspopup="dialog">Remaining yellow ▾</button><button id="spell">Spelling</button><button id="undo">Undo</button><button id="reset">${p.cleanup?'Restore edits':'Restore all'}</button><button id="done" class="primary push">Scenes →</button></div>
+ <div class="toolbar"><button id="transport" aria-label="Play" title="Play">▶</button><button id="followWord" aria-pressed="true">Follow</button><button id="cut" class="bad">× Cut</button><button id="keep" class="good">✓ Keep</button><button id="nextFlag">Review yellow</button><button id="remaining" aria-haspopup="dialog">Remaining yellow ▾</button><button id="spell">Spelling</button><button id="undo">Undo</button><button id="reset">${p.cleanup?'Restore edits':'Restore all'}</button><button id="done" class="primary push">Scenes →</button></div>
  <dialog id="yellowDialog" aria-labelledby="yellowHeading">
  <h2 id="yellowHeading">Remaining yellow highlights</h2>
  <strong id="yellowCount"></strong><p id="yellowExplain"></p>
  <div class="choices"><button id="keepYellow">✓ Keep all</button><button id="cutYellow">× Cut all</button></div>
  <div class="row"><button id="cancelYellow" autofocus>Cancel</button></div>
  </dialog>
- <div class="row autoBar"><button id="redoSpeech">Re-transcribe as copy</button><button id="uncertain" hidden></button><button id="autoMark" aria-haspopup="dialog">✦ Auto highlight</button><button id="restoreHighlights" hidden>Restore previous highlights</button></div>
+ <div class="row autoBar"><button id="takes" hidden></button><button id="restoreTakes" hidden></button><button id="redoSpeech">Re-transcribe as copy</button><button id="uncertain" hidden></button><button id="autoMark" aria-haspopup="dialog">✦ Auto highlight</button><button id="restoreHighlights" hidden>Restore previous highlights</button></div>
  <dialog id="autoReview" aria-labelledby="autoTitle"><div class="row"><h2 id="autoTitle">Auto highlight</h2><button id="autoClose" class="push" aria-label="Cancel">×</button></div>
  <div class="row autoModes"><label><input type="radio" name="autoMode" id="autoKeep" checked> Keep mine + add</label><label><input type="radio" name="autoMode" id="autoFresh"> Start fresh</label></div>
  <p id="autoModeText"></p><div id="pairGrid"><div id="autoList"></div><aside id="pairPane" hidden><div class="row"><strong id="pairName"></strong><button id="pairBack" class="push" aria-label="Close preview">×</button></div><video id="pairVideo" controls playsinline loop hidden></video><p id="pairInfo" role="status"></p><p id="pairLine"></p></aside></div>
  <div class="row autoActions"><button id="autoCancel">Cancel</button><button id="autoSave" class="primary push">Add selected</button></div></dialog>
  <div id="highlightDock"><div id="highlightNav" aria-label="Highlights"></div><div id="selection" hidden><div class="row"><strong id="rangeLabel"></strong><span id="rangeTime"></span><button id="unlink" class="push" title="Remove highlight" aria-label="Remove highlight"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="clearRange" aria-label="Clear selection">×</button></div><div id="quote"></div><div class="row"><button id="markWords">Save highlight</button><div id="layers" class="row"></div></div><div id="sceneSuggestion" hidden></div><div id="stylePreview"></div><div class="row"><input id="note" placeholder="Optional scene direction" style="flex:1"><button id="saveNote">Save note</button></div></div>
- </div><div id="script"></div><p>Hover over yellow words to keep or cut the phrase. Numbered highlights can contain a scene and typography.</p><button id="restoreAuto" hidden>Restore auto cuts</button>
+ </div><div id="script"></div><p>Earlier takes are struck through. Hover over yellow words to keep or cut the phrase. Numbered highlights can contain a scene and typography.</p><button id="restoreAuto" hidden>Restore auto cuts</button>
  <label><input type="checkbox" id="gaps" ${p.gaps?'checked':''}> ${p.cleanup?'Skip any remaining pauses over 0.6 seconds':'Skip pauses longer than 0.6 seconds'}</label>
  <details><summary>Script comments (${p.comments.length})</summary><div id="notes"></div></details></section>
  <section id="shelf"><div class="row"><h2>Scene library</h2><button class="push" id="ref">＋ Add style</button></div>
@@ -2179,5 +2269,4 @@ window.addEventListener('resize',fit)
 
 task(async()=>{let j=await request('status');if(j.busy)await watch(1);else await init()})
 </script></html>
-
 

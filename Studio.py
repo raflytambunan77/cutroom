@@ -1,3 +1,4 @@
+from speech_rules import retakes,clear_retakes
 import storyblocks_live
 import cutpreview
 import os,sys,json,secrets,threading,webbrowser,datetime,re,mimetypes,shutil
@@ -47,7 +48,7 @@ def pin_card(d):
 def client_state(p):
     try:kept,total=cuts(p)
     except ValueError:kept,total=[],0
-    return dict(p,kept=kept,editedFrames=total,pins=read_pins())
+    return dict(p,retakes=retakes(p['words'],p['scenes']),kept=kept,editedFrames=total,pins=read_pins())
 def videos(trash=False):
     with lock:
         rows=[]
@@ -378,6 +379,9 @@ def action(op,d):
                 if w['t']!=v['t']:w.pop('confidence',None)
                 w.update(t=str(v['t'])[:200],cut=bool(v['cut']),flag=bool(v['flag']))
             p.update(gaps=d['gaps'],done=d['done'],comments=d['comments'])
+        elif op=='clear-retakes':
+            clear_retakes(p)
+            p['done']=False
         elif op=='review':p['review']=d['review']
         elif op=='library':
             checkfile(folder,d['file']);p['library'].append(dict(file=d['file'],category=d['category']))

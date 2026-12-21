@@ -13,3 +13,9 @@ A local transcript-based editor for talking-head videos and podcasts. Cut pauses
 Import a video with audio. Review yellow words before proceeding. Use **Auto highlight** to add suggestions alongside existing highlights or start fresh. Preview the scene and typography together before applying them. External visuals use the speaker footage until you supply media on Page 2.
 
 Project files, local edits, exports, model weights and credentials stay outside version control. Back up the Projects folder separately. The repository includes stock metadata and links only. Account-linked preview videos and project-specific recommendations are omitted. License footage separately before use. Search and remote thumbnails require internet access.
+
+## Classic 1.1.0
+
+Page 1 follows the spoken word with a mint indicator. Scroll manually to stop tracking, then select Follow to resume. The active Following button is light blue.
+
+New imports check for repeated sentences and false starts. Existing transcripts can use Remove retakes when matches are available. Review struck-through lines before export and use Restore takes to keep earlier deliveries. The detector uses wording, punctuation and timing and can mistake deliberate repetition for a retake.

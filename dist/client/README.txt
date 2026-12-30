@@ -1,5 +1,6 @@
-Cutroom 3.9.7 / Browser Edition
+Cutroom 3.9.8 / Browser Edition
 Launch Cutroom at https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/
+Playback can fall back to a local canvas preview. If audio output is unavailable, the preview shows a warning and preserves original audio.
 When an update appears, finish pending work and choose Update. Saved edits stay in this browser on the same origin.
 Clean gaps targets 0.02 seconds for pauses over 0.6 seconds. Existing projects keep their saved target. Choose the 0.02s preset to change it. Retained word timestamps take priority over the target, including for manual cuts.
 Drag from whitespace to select words. Delete or Backspace cuts the selection. At a caret, Mac Delete cuts left and Fn + Delete cuts right.

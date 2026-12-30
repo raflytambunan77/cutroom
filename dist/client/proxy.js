@@ -1,5 +1,5 @@
 function codecSession(file){
- const worker=new Worker('proxy-worker.js?v=323')
+ const worker=new Worker('proxy-worker.js?v=398')
  let pending,first=true,timer
  return {
  run(job,progress=()=>{}){return new Promise((ok,no)=>{
@@ -148,7 +148,8 @@ function editingProxy(file){
  finally{input.dispose()}
  if(stopped)throw new DOMException('Canceled','AbortError')
  const cores=navigator.hardwareConcurrency||2,ram=navigator.deviceMemory||4
- const lanes=cores>=16&&ram>=16?5:cores>=12&&ram>=8?4:cores>=10&&ram>=8?3:cores>=6&&ram>=4?2:1
+ const limited=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+ const lanes=limited?1:cores>=16&&ram>=16?5:cores>=12&&ram>=8?4:cores>=10&&ram>=8?3:cores>=6&&ram>=4?2:1
  const count=Number.isFinite(seconds)&&seconds>=10?Math.min(lanes,Math.max(2,Math.floor(seconds/6))):1
  async function part(job,update){
  if(stopped)throw new DOMException('Canceled','AbortError')

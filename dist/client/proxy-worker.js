@@ -31,7 +31,7 @@ onmessage=async({data})=>{
  fs.mkdir('/parts')
  fs.mount(fs.filesystems.WORKERFS,{blobs:data.pieces.map((data,i)=>({name:i+'.mp4',data}))},'/parts')
  fs.writeFile('list.txt',data.pieces.map((_,i)=>'file /parts/'+i+'.mp4').join('\n')+'\n')
- run(['-f','concat','-safe','0','-i','list.txt'],'-map','0:v:0','-map','1:a:0?','-c:v','copy','-c:a','aac','-b:a','128k','-ac','2','-ar','48000','joined.mp4')
+ run(['-f','concat','-safe','0','-i','list.txt'],'-map','0:v:0','-map','1:a:0?','-c:v','copy','-c:a','aac','-b:a','128k','-ac','2','-ar','48000','-movflags','+faststart','joined.mp4')
  postMessage({result:take('joined.mp4','video/mp4')})
  }else if(data.kind==='proxy'||data.kind==='piece'){
  const vf="scale=w='min(768,iw)':h='min(768,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2:flags=fast_bilinear"
@@ -48,7 +48,7 @@ onmessage=async({data})=>{
  })
  const seek=data.first?['-ss',(Math.floor(data.first*1000/fps)/1000).toFixed(3)]:[]
  const sound=piece?['-an','-frames:v',String(data.count)]:['-map','0:a:0?','-c:a','aac','-b:a','128k','-ac','2','-ar','48000']
- const args=['-map','0:v:0',...sound,'-vf','fps='+rate+':start_time=0,'+vf+',format=yuv420p'+(piece?',tpad=stop_mode=clone:stop_duration=0.2':''),'-c:v','libx264','-threads','1','-preset','ultrafast','-crf','25','-g',String(Math.max(1,Math.round(fps/4))),'preview.mp4']
+ const args=['-map','0:v:0',...sound,'-vf','fps='+rate+':start_time=0,'+vf+',format=yuv420p'+(piece?',tpad=stop_mode=clone:stop_duration=0.2':''),'-c:v','libx264','-threads','1','-preset','ultrafast','-crf','25','-g',String(Math.max(1,Math.round(fps/4))),...(piece?[]:['-movflags','+faststart']),'preview.mp4']
  run([...seek,'-skip_loop_filter','all'],...args)
  postMessage({percent:100})
  postMessage({result:take('preview.mp4','video/mp4')})

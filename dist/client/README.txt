@@ -1,5 +1,6 @@
-Cutroom 3.9.3 / Browser Edition
+Cutroom 3.9.4 / Browser Edition
 Launch Cutroom at https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/
+When an update appears, finish pending work and choose Update. Saved edits stay in this browser on the same origin.
 Press Space to play or pause the preview. Enter selects a focused transcript word.
 History keeps saved edit points in the current browser. Transfer copies start a separate history.
 For link review, deploy dist/server/index.js with BUCKET and the dist/client assets. Page 3 handles assets, music, color and subtitles. Page 4 shares a draft or an existing version. Use Preview latest edit, Share latest draft and Publish to same link to add a revision. All recipients can open the full version history on that link. What changed compares published scripts and B-roll with the preceding version on that link. Older reviews may lack B-roll history. Each version keeps its own comments and script decisions. Local B-roll previews newly attached shots until publication. Page 5 handles MP4 and XML export. Sharing uploads a rendered video and timed script. If automatic draft sharing is enabled, importing a video can also publish a review link. To edit locally without link sharing, serve this folder as static files over HTTPS with index.html at the root. No API key, database, Python, payment setup or application server. Opening the HTML directly as a file will not work. Keep the model parts in the same directory structure.

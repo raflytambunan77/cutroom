@@ -14,6 +14,7 @@ function mountReview(root=document,owner=null){
  const now=()=>owner?owner.time():v.currentTime
  const connected=()=>!owner||root.host.isConnected
  const events=embedded?root:document
+ root.getElementById('body') && (root.getElementById('body').reviewSaving=()=>busy)
  const main=root.querySelector('main')
  if(embedded)root.showDecision=result=>{
  if(!connected()||!state)return

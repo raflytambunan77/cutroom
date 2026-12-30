@@ -1,10 +1,16 @@
-# Cutroom 3.9.3 · Browser Edition
+# Cutroom 3.9.4 · Browser Edition
 
 [![Launch Cutroom](.github/launch.svg)](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/)
 
 [Download the latest release](https://github.com/raflytambunan77/cutroom/releases/latest) · [Previous versions](https://github.com/raflytambunan77/cutroom/tags) · [Latest source](https://github.com/raflytambunan77/cutroom/tree/latest)
 
 **Use the launch button to edit in your browser.** No download is required. For a source download, choose the Cutroom Browser ZIP under Releases. The default branch is `latest`. Bookmarks to `main` or a numbered branch open older versions.
+
+## Staying up to date
+
+From 3.9.4 onward, visible editor and review tabs check their host every 15 seconds and on return. Choose **Update** after saving or **Later** to keep working. Older tabs need one refresh after saving. Keep the same browser profile and site address to retain projects. Make a Transfer backup before changing devices or clearing browser storage.
+
+For a Git clone, run `node watch-latest.mjs` with Node 22+ and Git from a clean `latest` checkout. Keep it running to check every minute or add `--once` for a single check. It only fast-forwards when the official version branch, tag and latest commit agree. It skips local changes and other branches. Serve the same folder and port without a live-reload tool. Deployments that copy files need their own deployment step. ZIP downloads are snapshots.
 
 ## Playback and editing
 

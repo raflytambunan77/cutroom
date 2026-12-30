@@ -1,4 +1,4 @@
-Cutroom 3.10.6 / Browser Edition
+Cutroom 3.10.7 / Browser Edition
 Launch Cutroom at https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/
 Playback can fall back to a local canvas preview. If audio output is unavailable, the preview shows a warning and preserves original audio.
 When an update appears, finish pending work and choose Update. Saved edits stay in this browser on the same origin.

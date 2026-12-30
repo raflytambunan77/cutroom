@@ -1,10 +1,14 @@
-# Cutroom 3.10.6 · Browser Edition
+# Cutroom 3.10.7 · Browser Edition
 
 [![Launch Cutroom](.github/launch.svg)](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/)
 
 [Download the latest release](https://github.com/raflytambunan77/cutroom/releases/latest) · [Previous versions](https://github.com/raflytambunan77/cutroom/tags) · [Latest source](https://github.com/raflytambunan77/cutroom/tree/latest)
 
 **Use the launch button to edit in your browser.** No download is required. For a source download, choose the Cutroom Browser ZIP under Releases. Numbered branches preserve individual releases. Follow `latest` for automatic source updates.
+
+## New in 3.10.7
+
+Select a phrase on the Transcript page, then open **Scene Library → Animation**. Choose **Hook zoom** for the opening, **Slow zoom in** for a reflective moment, or **Zoom out** for a realization. Click the preview to set the focus point, adjust strength, and choose **Render scene**. These moves use the full camera frame without speaker masking.
 
 ## New in 3.10.6
 

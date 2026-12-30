@@ -101,6 +101,7 @@ async function art(key){
  return createImageBitmap(files.get(key)||new Blob([Uint8Array.from(atob(key),c=>c.charCodeAt(0))],{type:'image/png'}))
 }
 async function effects({speaker:s,title},count){
+ if(s?.zoom)return zoomRenderer(s,count)
  if(s?.style===506&&s.panels)return panelRenderer(s,count)
  const depth={}
  const layer=s?.layer?await art(s.layer):null

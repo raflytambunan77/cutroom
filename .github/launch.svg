@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="246" height="56" viewBox="0 0 246 56" role="img" aria-label="Launch Cutroom">
+  <rect x="1" y="1" width="244" height="54" rx="27" fill="#ff5732"/>
+  <path d="M28 18v20l17-10z" fill="#180d09"/>
+  <text x="58" y="35" font-family="Arial, sans-serif" font-weight="700" font-size="19" fill="#180d09">Launch Cutroom</text>
+  <path d="M211 34l12-12m-12 0h12v12" fill="none" stroke="#180d09" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

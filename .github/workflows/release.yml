@@ -1,0 +1,94 @@
+name: Publish Cutroom
+on:
+  push:
+    tags: ['v*.*.*']
+    branches: [latest]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable version tag to verify and publish
+        type: string
+        required: true
+
+permissions:
+  contents: write
+concurrency:
+  group: cutroom-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'raflytambunan77/cutroom' && (github.event_name == 'workflow_dispatch' || (github.event.created && !github.event.deleted))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      REQUESTED: ${{ inputs.tag }}
+    steps:
+      - name: Verify release, publish archive and advance latest
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${REQUESTED:-$GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF" == refs/heads/latest && "$GITHUB_EVENT_NAME" == push ]]; then
+            tag=v3.9.3
+          fi
+          [[ "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          version=${tag#v}
+          branch="cutroom-$tag"
+          gh auth setup-git
+          git init -q
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git fetch -q --no-tags origin "refs/heads/latest:refs/remotes/origin/latest" "refs/heads/$branch:refs/remotes/origin/$branch" "refs/tags/$tag:refs/tags/$tag"
+          refs() { git ls-remote --heads --tags origin | grep -v $'\trefs/heads/latest$' | sort; }
+          refs > "$RUNNER_TEMP/original"
+          sha=$(git rev-parse "refs/tags/$tag^{commit}")
+          [[ "$sha" == "$(git rev-parse "origin/$branch")" ]]
+          current=$(git rev-parse origin/latest)
+          target=$sha
+          if [[ "$tag" == v3.9.3 ]]; then
+            [[ "$sha" == d9b03ff57066640491dd4ec47605f7e28f15a0d6 ]]
+            git diff --quiet "$sha" "$current" -- . ':(exclude)README.md' ':(exclude)dist/client/README.txt' ':(exclude).github'
+            target=$current
+          else
+            git merge-base --is-ancestor "$current" "$target"
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* ]]; then
+            [[ "$GITHUB_SHA" == "$sha" ]]
+          fi
+          git show "$target:dist/client/index.html" > "$RUNNER_TEMP/app.html"
+          git show "$target:dist/client/README.txt" > "$RUNNER_TEMP/notes"
+          git show "$target:README.md" > "$RUNNER_TEMP/readme"
+          grep -Fq "<title>Cutroom $version " "$RUNNER_TEMP/app.html"
+          grep -Fq "Cutroom $version / Browser Edition" "$RUNNER_TEMP/notes"
+          grep -Fq "# Cutroom $version " "$RUNNER_TEMP/readme"
+          grep -Fq '.github/launch.svg' "$RUNNER_TEMP/readme"
+          git cat-file -e "$target:dist/server/index.js"
+          git cat-file -e "$target:.github/workflows/release.yml"
+          old=$(gh api "repos/$GH_REPO/releases" --jq '[.[] | select(.draft == false and .prerelease == false)][0].tag_name // ""')
+          if [[ -n "$old" ]]; then
+            [[ "$(printf '%s\n' "$tag" "$old" | sort -V | tail -1)" == "$tag" ]]
+          fi
+          zip="Cutroom-Browser-$version.zip"
+          site='https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/'
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            git archive --format=zip --prefix="Cutroom-$version/" -o "$zip" "$target"
+            unzip -tq "$zip"
+            printf '[**Launch Cutroom**](%s)\n\nDownload **%s** below for the Browser Edition source and deployment notes. [Browse earlier versions](https://github.com/%s/tags).\n' "$site" "$zip" "$GH_REPO" > "$RUNNER_TEMP/release.md"
+            if [[ "$tag" == v3.9.3 ]]; then
+              printf '\nPress **Space** to play or pause the preview. Use **Enter** to select a focused transcript word. The Browser ZIP includes corrected documentation. The original source tag is unchanged.\n' >> "$RUNNER_TEMP/release.md"
+            fi
+            gh release create "$tag" "$zip" --verify-tag --title "Cutroom $version · Browser Edition" --notes-file "$RUNNER_TEMP/release.md" --latest
+          fi
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$zip"
+          [[ "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" == "$tag" ]]
+          refs > "$RUNNER_TEMP/verified"
+          diff -u "$RUNNER_TEMP/original" "$RUNNER_TEMP/verified"
+          if [[ "$target" != "$current" ]]; then
+            git push origin "$target:refs/heads/latest"
+          fi
+          [[ "$(git ls-remote origin refs/heads/latest | cut -f1)" == "$target" ]]
+          refs > "$RUNNER_TEMP/final"
+          diff -u "$RUNNER_TEMP/original" "$RUNNER_TEMP/final"
+          echo "Verified $tag on latest at $target"

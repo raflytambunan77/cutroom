@@ -1,4 +1,4 @@
-# Cutroom 3.9.5 · Browser Edition
+# Cutroom 3.9.6 · Browser Edition
 
 [![Launch Cutroom](.github/launch.svg)](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/)
 
@@ -19,6 +19,8 @@ From 3.9.4 onward, visible editor and review tabs check their host every 15 seco
 For a Git clone, switch to the rolling branch with `git switch latest` on a clean checkout. Run `node watch-latest.mjs` with Node 22+ and Git. Keep it running to check every minute or add `--once` for a single check. It only fast-forwards when the official version branch, tag and latest commit agree. It skips local changes and other branches. Serve the same folder and port without a live-reload tool. Deployments that copy files need their own deployment step. ZIP downloads are snapshots.
 
 ## Playback and editing
+
+Clean gaps now defaults to 0.10 seconds for pauses longer than 0.6 seconds. Previous timing choices and manually adjusted gaps stay intact.
 
 Press **Space** to play or pause the preview. Press **Enter** to select a focused transcript word. Text fields keep their usual keyboard behavior.
 

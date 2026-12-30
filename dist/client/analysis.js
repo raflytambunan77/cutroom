@@ -58,8 +58,9 @@ function cleanupRows(x){
  const takes=earlierTakes(x.words,x.scenes)
  return [...takes,...speechCandidates(x.words,x.scenes).filter(r=>r.key!=='retake')]
 }
+const defaultGapFrames=3 // Three frames on the 30 fps edit timeline retain 0.10 seconds.
 function applyPlan(d,rows,quiet){
- if(quiet){d.gaps=true;d.gapTargetFrames??=9}
+ if(quiet){d.gaps=true;d.gapTargetFrames??=defaultGapFrames}
  for(const r of rows)for(let i=r.i;i<r.j;i++){
  const w=d.words[i]
  if(!w.cut&&!w.kept)Object.assign(w,{cut:true,flag:false,auto:r.key,group:r.i,reviewBefore:w.flag})

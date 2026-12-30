@@ -1,8 +1,12 @@
-# Cutroom 3.9.2 · Browser Edition
+# Cutroom 3.9.3 · Browser Edition
 
-[Open Cutroom](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/?version=392)
+[Open Cutroom](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/?version=393&build=8f262d0)
 
 This branch contains the deployed Browser Edition. Earlier versions remain on their own branches and tags.
+
+## Playback shortcut
+
+Press Space to play or pause the preview. Use Enter to select a focused transcript word. Text fields keep their normal typing behavior.
 
 ## Editing
 

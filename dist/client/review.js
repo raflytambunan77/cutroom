@@ -279,7 +279,7 @@ for(const type of ['cut','keep','edit','undo','reset'])$(type).onclick=()=>{
 events.addEventListener("keydown",e=>{
  if(local||!state||e.target.matches('input,textarea,select,video'))return
  if(e.target.matches('button')&&e.key===' ')return
- if(e.key===' '){e.preventDefault();$('play').click()}
+ if(e.key===' '&&!embedded&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('play').click()}
  if(e.key==='Delete')$('cut').click()
  if(e.key==='Escape'){from=to=-1;select()}
 })

@@ -729,7 +729,7 @@ async function guardedWrite(x,expected,media,requireExisting=true,history){
 }
 async function commit(x,media,requireExisting=false,history){
  x.version++;x.updated=Date.now();timeline(x)
- await guardedWrite(x,x.version-1,media,requireExisting,history);resultId=x.id
+ await guardedWrite(x,x.version-1,media,requireExisting,history);window.dispatchEvent(new CustomEvent("cutroomSaved",{detail:x.id}));resultId=x.id
  return x
 }
 function makeCanvas(width,height){return Object.assign(document.createElement('canvas'),{width,height})}

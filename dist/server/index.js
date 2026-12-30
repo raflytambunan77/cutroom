@@ -249,8 +249,10 @@ async function serve(req,bucket,url){
  s.canUndo=ownUndo(s,actor)>=0;delete s.undo;delete s.versions
  return send(s)
 }
+import {devices} from './devices.js'
 export default {async fetch(req,env){
  const url=new URL(req.url)
+ if(url.pathname.startsWith('/reviews/devices/'))return devices(req,env.BUCKET,url).catch(()=>new Response(null,{status:503}))
  if(!url.pathname.startsWith('/reviews/'))return env.ASSETS?env.ASSETS.fetch(req):new Response('Missing asset',{status:404})
  try{return await serve(req,env.BUCKET,url)}catch(e){return send({error:e.status?e.message:'Could not complete review request. Please retry.'},e.status||500)}
 }}

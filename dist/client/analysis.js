@@ -58,7 +58,7 @@ function cleanupRows(x){
  const takes=earlierTakes(x.words,x.scenes)
  return [...takes,...speechCandidates(x.words,x.scenes).filter(r=>r.key!=='retake')]
 }
-const defaultGapFrames=3 // Three frames on the 30 fps edit timeline retain 0.10 seconds.
+const defaultGapFrames=0.6 // 20 ms, or 960 audio samples at 48 kHz.
 function applyPlan(d,rows,quiet){
  if(quiet){d.gaps=true;d.gapTargetFrames??=defaultGapFrames}
  for(const r of rows)for(let i=r.i;i<r.j;i++){

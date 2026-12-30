@@ -350,7 +350,8 @@ function quietRanges(x){
 function gapPlan(x,base){
  const plans=[]
  if(!x.silences?.length)return plans
- let k=0
+ let k=0,wi=0
+ const spoken=x.words.filter(w=>!w.cut)
  for(const [a,b] of quietRanges(x)){
  const start=Math.max(0,a-4),end=Math.min(x.frames,b+5),id=a+'-'+b
  while(k<base.length&&base[k][1]<=start)k++
@@ -361,9 +362,9 @@ function gapPlan(x,base){
  parts.push([lo,hi]);max+=hi-lo
  automatic+=Math.max(0,Math.min(b,hi)-Math.max(a,lo))
  }
- const value=x.gapKeeps?.[id],manual=Number.isSafeInteger(value)&&value>=0
+ const value=x.gapKeeps?.[id],manual=Number.isFinite(value)&&value>=0
  // Individual decisions override the bulk target, including explicit zero.
- const bulk=x.gaps&&automatic>0&&Number.isSafeInteger(x.gapTargetFrames)&&x.gapTargetFrames>=0
+ const bulk=x.gaps&&automatic>0&&Number.isFinite(x.gapTargetFrames)&&x.gapTargetFrames>=0
  const limit=end-start
  const restore=manual&&x.gapRestores?.[id]===true&&value>max
  let keep=manual?Math.min(restore?limit:max,value):bulk?Math.min(max,x.gapTargetFrames):x.gaps?max-automatic:max
@@ -401,7 +402,7 @@ function gapPlan(x,base){
  if(keep<max){
  let cursor=0
  const split=manual?x.gapOffsets?.[id]:bulk&&x.joinPlan?.[id]?.keep===keep?x.joinPlan[id].left:null
- const left=tail?keep:head?0:Number.isInteger(split)&&split>=0&&split<=keep?split:Math.floor(keep/2)
+ const left=tail?keep:head?0:Number.isInteger(split)&&split>=0&&split<=keep?split:keep<1?keep/2:Math.floor(keep/2)
  const right=max-keep+left
  if(!manual&&!bulk&&!head&&!tail)cuts.push([a,b])
  else for(const [lo,hi] of parts){
@@ -409,6 +410,23 @@ function gapPlan(x,base){
  if(to>from)cuts.push([from,to])
  cursor+=hi-lo
  }
+ }
+ // Limit each pause cut to measured quiet outside all retained words.
+ while(wi<spoken.length&&spoken[wi].b<=start)wi++
+ if(cuts.length&&spoken[wi]?.a<end){
+  const safe=[]
+  for(const [lo,hi] of cuts){
+   let at=lo
+   for(let j=wi;j<spoken.length&&spoken[j].a<hi;j++){
+    const w=spoken[j]
+    if(w.b<=at)continue
+    if(w.a>at)safe.push([at,w.a])
+    at=Math.max(at,w.b)
+   }
+   if(at<hi)safe.push([at,hi])
+  }
+  cuts.splice(0,cuts.length,...safe)
+  keep=Math.round((max-safe.reduce((n,[l,h])=>n+h-l,0))*1600)/1600
  }
  plans.push({a,b,id,start,end,max,limit,keep,manual,automatic,interior,cuts,reopen,cut:keep<limit})
  }
@@ -501,7 +519,7 @@ function keptParts(x,removed){
 }
 async function refreshTimeline(x){
  const blob=files.get(previewSource(x))
- if(!x.edgeQuiet&&blob&&blob.size<128*1024*1024&&x.frames<=30*600&&x.words.some((w,i)=>w.cut&&x.words[i+1]?.cut===false&&x.words[i+1].b-x.words[i+1].a>=8)){
+ if(!x.silences&&!x.edgeQuiet&&blob&&blob.size<128*1024*1024&&x.frames<=30*600&&x.words.some((w,i)=>w.cut&&x.words[i+1]?.cut===false&&x.words[i+1].b-x.words[i+1].a>=8)){
  try{
  const raw=await audioBuffer(blob,16000)
  const samples=new Float32Array(raw.length)
@@ -536,11 +554,11 @@ function bulkGapDialog(mutate){
  const initial=p.gapTargetFrames??(p.gaps?9:defaultGapFrames)
  const limit=Math.max(30,longest,initial)
  const dialog=sheet('Clean gaps',`
- <p>Shorten pauses over 0.6s to the length you choose. Shorter pauses stay unchanged. Automatic edits skip trims under 0.13s within a shot.</p>
+ <p>Shorten pauses over 0.6s to the length you choose. Shorter pauses stay unchanged. Extra time stays wherever a word overlaps a pause. Automatic edits skip trims under 0.13s within a shot.</p>
  <div class="bulkPause">
  <div class="bulkHeading"><label for="bulkSeconds">Pause to leave</label>
  <div><input id="bulkSeconds" type="number" inputmode="decimal" min="0" step="any" aria-describedby="gapSummary"> s</div></div>
- <input id="bulkRange" type="range" min="0" step="1" aria-label="Pause to leave in seconds">
+ <input id="bulkRange" type="range" min="0" step="0.1" aria-label="Pause to leave in seconds">
  <div id="bulkPresets" class="row"></div>
  </div>
  <p id="gapSummary" aria-live="polite"></p>
@@ -562,8 +580,9 @@ function bulkGapDialog(mutate){
  if(!typing)seconds.value=fmt(frames)
  slider.setAttribute('aria-valuetext',fmt(frames)+' seconds')
  let changed=0,saved=0
+ const planned=new Map(gapPlan({...p,gaps:true,gapTargetFrames:frames,joinPlan:{}},keptParts(p,wordCuts(p)).kept).map(g=>[g.id,g]))
  for(const g of eligible){
- const keep=g.interior&&g.max-frames<4?g.max:Math.min(frames,g.max)
+ const keep=planned.get(g.id).keep
  if(keep!==g.keep)changed++
  saved+=g.keep-keep
  }
@@ -571,7 +590,7 @@ function bulkGapDialog(mutate){
  summary.textContent=changed?changed+(changed===1?' gap':' gaps')+' will change · '+fmt(Math.abs(saved))+'s '+(saved<0?'longer':'shorter'):'No gaps would change.'
  apply.disabled=!changed||p.editedFrames-saved<=0
  }
- for(const n of [0,defaultGapFrames,6,9,15,30]){
+ for(const n of [0,defaultGapFrames,3,6,9,15,30]){
  const b=el('button',n===defaultGapFrames?fmt(n)+'s':Number(fmt(n))+'s')
  b.type='button';b.value=n;b.onclick=()=>preview(n);presets.append(b)
  }
@@ -580,7 +599,7 @@ function bulkGapDialog(mutate){
  if(!seconds.value||!seconds.validity.valid){
  apply.disabled=true;summary.textContent='Enter a duration from 0 to '+seconds.max+' seconds.';return
  }
- preview(Math.round(seconds.valueAsNumber*30),true)
+ preview(Math.round(seconds.valueAsNumber*300)/10,true)
  }
  seconds.onchange=()=>{if(!apply.disabled)seconds.value=fmt(Number(slider.value))}
  seconds.onkeydown=e=>{if(e.key==='Enter'&&!apply.disabled)apply.click()}
@@ -866,7 +885,7 @@ async function browserRequest(op,d,file,history){
  if(key==='speaker')return {file:await saveFile(await renderRange(d.i,d.j,{speaker:d}),'scene-'+uid()+'.mp4')}
  historyFor(p)
  const x=structuredClone(p),s=x.scenes.find(r=>r.i===d.i)
- if((await storeOp('projects','get',x.id)).version!==x.version)throw Error('Project changed in another tab. Reload it first.')
+ if(key!=='edit'&&(await storeOp('projects','get',x.id)).version!==x.version)throw Error('Project changed in another tab. Reload it first.')
  let movie
  switch(key){
  case 'generate':movie=await generateCut(x,d.size,d.fps);break

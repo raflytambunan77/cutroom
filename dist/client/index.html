@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta name="cutroom-version" content="3.9.6"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="cutroom.svg" type="image/svg+xml"><title>Cutroom 3.9.6 · Browser Edition</title>
+<!doctype html><html lang="en"><meta name="cutroom-version" content="3.9.7"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="cutroom.svg" type="image/svg+xml"><title>Cutroom 3.9.7 · Browser Edition</title>
 <style>@layer legacy {
 *{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI",sans-serif;color:#e7ecee;background:#101416;color-scheme:dark}nav,header,.row,.tabs,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav,header{padding:14px 2vw;border-bottom:1px solid #30373b}nav{background:#161b1e}nav strong{font-size:21px;letter-spacing:-.8px;margin-right:15px}nav strong:before{content:'◩';color:#bcf578;margin-right:10px}header{padding-block:9px;justify-content:center;gap:14px}button,.btn,select,input,textarea{color:inherit;background:#232b30;border:1px solid #38444a;padding:9px 13px;border-radius:8px;font:inherit;max-width:100%}select{max-width:32vw}button,.btn{font-weight:600;cursor:pointer;text-decoration:none;font-size:13px}button:hover,.btn:hover,button.on{color:#c3f68d;border-color:#94c75c;background:#253524}button.primary,.primary{background:#bcf578;color:#182316;border-color:transparent}button:disabled{opacity:.45;cursor:wait}header button{background:none;border-color:transparent;color:#a7b3b9;padding:9px 21px}.push{margin-left:auto}#status{color:#b3c3c9;font-size:13px;max-width:43vw;overflow-wrap:anywhere}#status.err{color:#ffab91}main{display:grid;gap:12px;padding:14px;grid-template-columns:1.05fr 1.6fr .83fr;height:calc(100dvh - 130px)}main.duo{grid-template-columns:1.25fr 1fr}main.review{grid-template-columns:1.7fr 1fr}section,article{background:#191f22;border:1px solid #30393e;border-radius:14px;padding:20px;overflow:auto;min-width:0}article{background:#20282c;margin-top:14px;border-radius:10px;padding:14px}h1,h2,h3{line-height:1.2;letter-spacing:-.03em;margin:6px 0 15px}h1{font-size:28px}h2{font-size:21px}h3{font-size:17px}small,label{font-size:12px;color:#adbac0}small{color:#b6e787;text-transform:uppercase;font-weight:700;letter-spacing:1.2px}p{color:#adbcc3;margin:8px 0 14px;overflow-wrap:anywhere}a{color:#c2ee96}video,img{max-width:100%;background:#090b0c;object-fit:contain;border-radius:9px}video#player{display:block;width:100%;max-height:49vh;aspect-ratio:16/9;margin:10px 0}audio{width:100%}#script,.context{font:18px/1.95 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}#script span{cursor:pointer;border-radius:3px}#script span:hover,.current{box-shadow:0 2px #c0fe83}.cut{color:#829199;text-decoration:line-through}.flag{background:#59441c;color:#ffdf83}.assigned{background:#255449}.sel,mark,::selection{color:#142111;background:#c3f591}.toolbar{position:sticky;top:-20px;z-index:1;background:#191f22;padding:12px 0}.toolbar button,.tabs button{padding:6px 9px}.good{color:#aff58d}.bad{color:#ffad9f}textarea,input[type=text],input:not([type]){width:100%;margin:6px 0}textarea{resize:vertical;min-height:70px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.grid article{margin:0}.grid video,.grid img,.asset{width:100%;height:150px}.grid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid p{font-size:12px}.drop{border:1px dashed #557163;padding:13px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}.context{max-height:240px;overflow:auto;font-size:16px}hr{border:none;border-bottom:1px solid #374147;margin:20px 0}.welcome{grid-column:1/-1;width:min(690px,96%);margin:auto;padding:48px}#quote{overflow-wrap:anywhere;max-height:110px;overflow:auto}.rule{display:block;height:6px;background:#324138;border-radius:9px;margin:14px 0}.rule i{display:block;background:#baf385;height:100%;border-radius:9px}form input{flex:1;min-width:0}.ref{width:100%;height:110px;cursor:grab}article .row+input{margin-top:12px}#veil{display:none;position:fixed;inset:0;z-index:5;background:#101416e8;place-items:center;text-align:center}#veil div{max-width:520px}progress{accent-color:#bcf578;width:260px}
 @media(max-width:960px){main,main.duo,main.review{height:auto;display:flex;flex-direction:column}header button{padding:7px}section{max-height:85vh}#status{max-width:90vw}main:not(.duo):not(.review) section:nth-child(2){order:-1}}
@@ -318,7 +318,7 @@ body.first{background:#0e1823;color:#eff6ff;--blue:#8cc7ff;--line:#2c4052}
 .stockRow button{padding:6px 9px;font-size:12px}
 .stockRow small{font-size:10px;letter-spacing:.4px;color:#9fb7c9}
 .stockRow.picked,.stockRow.picked button{background:#173637;color:#90f2d6;border-color:#81dabe}
-}</style><link rel="stylesheet" href="design.css?v=396"><style>
+}</style><link rel="stylesheet" href="design.css?v=397"><style>
 dialog.transferBox.cleanupPanel{width:min(520px,94vw);max-width:94vw;max-height:88dvh;padding:24px;overflow:auto}
 .cleanupPanel #choices{display:grid;gap:8px}
 .cleanupPanel .reviewBlock,.cleanupPanel #choices>label{border:1px solid #8884;background:#8881;border-radius:15px;padding:12px 15px}
@@ -341,7 +341,7 @@ dialog.cleanupPanel #choices label{display:flex;gap:10px;align-items:center;marg
 <path fill="#ff552a" d="M28 25.3Q28 22.8 30.2 24.1L41.6 30.7Q43.8 32 41.6 33.3L30.2 39.9Q28 41.2 28 38.7Z"/>
 </svg>Cutroom</strong><button id="videos" aria-haspopup="dialog" aria-label="Video library">Videos</button><button id="projects" aria-haspopup="dialog">Select a video</button><span class="push" id="status">Local workspace</span><button id="storageHub" aria-haspopup="dialog">Storage</button><button id="linksHub" title="Review links">Links</button><button id="portable" title="Device sync and file transfer">Devices</button><button id="theme" aria-label="Switch appearance"></button><button id="new">＋ New video</button></nav>
 <header id="steps"></header><main id="main"></main><div id="veil"><div><small>Working locally</small><h2 id="progress"></h2><progress></progress></div></div>
-<script src="devices.js?v=396" defer></script><script src="updates.js?v=396" defer></script><script src="media.js"></script><script src="fflate.js"></script><script src="selfie_segmentation.js"></script><script src="delivery.js?v=396"></script><script src="finishing.js?v=396"></script><script src="analysis.js?v=396"></script><script src="review.js?v=396"></script><script src="decisions.js?v=396"></script><script src="roll.js?v=396"></script><script src="owner.js?v=396"></script><script src="control.js?v=396"></script><script src="share.js?v=396"></script><script src="studio.js?v=396"></script><script src="storage.js?v=396"></script><script src="transcript.js?v=396"></script><script src="browser.js?v=396"></script><script src="software.js?v=396"></script><script src="proxy.js?v=396"></script><script src="score.js?v=396"></script><script src="titles.js?v=396"></script><script src="color.js?v=396"></script><script src="render.js?v=396"></script><script>
+<script src="devices.js?v=397" defer></script><script src="updates.js?v=397" defer></script><script src="media.js"></script><script src="fflate.js"></script><script src="selfie_segmentation.js"></script><script src="delivery.js?v=397"></script><script src="finishing.js?v=397"></script><script src="analysis.js?v=397"></script><script src="review.js?v=397"></script><script src="decisions.js?v=397"></script><script src="roll.js?v=397"></script><script src="owner.js?v=397"></script><script src="control.js?v=397"></script><script src="share.js?v=397"></script><script src="studio.js?v=397"></script><script src="storage.js?v=397"></script><script src="transcript.js?v=397"></script><script src="browser.js?v=397"></script><script src="software.js?v=397"></script><script src="proxy.js?v=397"></script><script src="score.js?v=397"></script><script src="titles.js?v=397"></script><script src="color.js?v=397"></script><script src="render.js?v=397"></script><script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),el=(tag,text,cls)=>{let e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 let p,page=1,sel=null,undo=[],mode='image',seq=0,results=[],iter=0,cat='Typography',busy=false
 const msg=(s,b=false)=>{$('status').textContent=s;$('status').className='push'+(b?' err':'')}
@@ -392,7 +392,7 @@ $('new').title='Transcribe the full video, then review optional cuts'
 async function init(id,next=1){
  let items=await request('projects')
  videoCount(items.length)
- if(!items.length){p=null;seq++;page=1;resetEditHistory();sel=null;document.body.classList.remove('first');$('steps').replaceChildren();$('main').className='';$('projects').textContent='Select a video';$('main').innerHTML='<section class="welcome">'+glyph('Review')+'<small>Cutroom 3.9.6 · Browser Edition</small><h1>Start with a video</h1><p>Transcribe, cut and export on this device. Footage stays local unless you enable sync or share. Download a Transfer backup to edit on another device. Choose an H.264 MP4 with AAC audio, or use Transfer to open a project.</p>'+'</section>';importStrip(document.querySelector('.welcome'));return}
+ if(!items.length){p=null;seq++;page=1;resetEditHistory();sel=null;document.body.classList.remove('first');$('steps').replaceChildren();$('main').className='';$('projects').textContent='Select a video';$('main').innerHTML='<section class="welcome">'+glyph('Review')+'<small>Cutroom 3.9.7 · Browser Edition</small><h1>Start with a video</h1><p>Transcribe, cut and export on this device. Footage stays local unless you enable sync or share. Download a Transfer backup to edit on another device. Choose an H.264 MP4 with AAC audio, or use Transfer to open a project.</p>'+'</section>';importStrip(document.querySelector('.welcome'));return}
  // Release the previous preview before its local URLs expire during a rebuild.
  for(const media of $('main').querySelectorAll('video,audio')){
   if(!media.src.startsWith('blob:'))continue
@@ -446,7 +446,10 @@ async function videoMenu(trash=false){
  let del=el('button','×','erase')
  del.title='Delete '+x.title;del.setAttribute('aria-label',del.title)
  del.onclick=()=>confirmVideo(x)
- row.append(del)
+ const share=el('button','Share project','shareProject')
+ share.title='Share editable project · '+x.title
+ share.onclick=()=>{dismissVideos();window.shareSyncedProject(x)}
+ row.append(share,del)
  }
  box.append(row)
  }
@@ -519,8 +522,37 @@ async function save(op,d,refresh=true,history){
  let scroll=[...document.querySelectorAll('section')].map(e=>e.scrollTop),old=$('player'),pos=sourceTime(old),speed=old?.playbackRate,resume=old&&!old.paused
  if(sceneOperations.has(op)||historyLabels[op])history=recordEdit()
 
- let selection=sel; p=await request(op,d,undefined,history)
+ let selection=sel
+ const feedback=page===1&&op==='edit'&&d.words
+ if(feedback){
+  for(let i=0;i<d.words.length;i++)if(d.words[i].cut!==p.words[i].cut)$('w'+i)?.classList.toggle('cut',!!d.words[i].cut)
+ }
+ try{p=await request(op,d,undefined,history)}
+ catch(error){if(feedback)paint();throw error}
  if(history)restoreEditHistory(history)
+ if(refresh&&page===1&&op==='edit'&&old?.refreshCut&&old.timeline.parts.length&&p.kept.length&&!old.continuous&&!old.repairing&&!old.software){
+  // Keep the media decoder and scroll position alive across transcript edits.
+  old.timeline=cutMap()
+  sel=null
+  $('selection').hidden=true;$('web').hidden=true
+  const summary=document.querySelector('#workspace .cleanup')
+  if(summary){
+   const open=summary.open
+   summary.outerHTML=cleanupSummary()
+   document.querySelector('#workspace .cleanup').open=open
+   on('uncut',openUncutCopy)
+  }
+  highlightNav();paint();refreshReviewQueue();updateEditButtons()
+  $('script').refreshActions()
+  const comment=$('comment')?.value
+  notes(false)
+  if(comment)$('comment').value=comment
+  old.refreshCut()
+  const next=old.timeline.toSource(old.timeline.toCut(pos))
+  if(Math.abs(next-pos)>.001)seekSource(next)
+  msg('Saved in this browser')
+  return
+ }
  if(refresh&&page===2)manualFocus=selection?.i
  if(refresh){go(page);document.querySelectorAll('section').forEach((e,i)=>e.scrollTop=scroll[i]);let v=$('player');if(v&&old){v.volume=old.volume;v.muted=old.muted;v.resume=resume;let idx=[1,1.1,2].indexOf(speed);if(idx>=0)$('rate'+idx).click();if(op==='edit'&&selection&&d.words[selection.i]?.cut)pos=Math.max(0,p.words[selection.i].a/30-1.5);seekSource(pos);if(v.software&&resume){v.resume=false;v.tryPlay()}}}
  if(refresh&&page===1&&selection&&['scene','asset','detach','resize-highlight'].includes(op)){
@@ -561,8 +593,8 @@ function connectPreview(v){
  }
  function skip(){
  if(v.continuous||!v.isConnected||v.seeking||v.paused||v.repairing)return
- const f=v.currentTime*30+.1
- const next=spans.find(x=>x.b>f)
+ const f=v.currentTime*30+.0001
+ const next=v.timeline.parts.find(x=>x.b>f)
  if(!next){v.pause();if(Number.isFinite(v.duration))v.currentTime=v.duration;return}
  if(f>=next.a){lastSeek=-1;return}
  if(next.a===lastSeek)return
@@ -743,6 +775,7 @@ function playback(final=false){
  v.timeline=cutMap()
  v.classList.add('editedClock')
  on('sourceClock',()=>{v.showSource=!v.showSource;$('sourceClock').textContent=v.showSource?'Edited time':'Source time';update()})
+ v.refreshCut=()=>{
  let joins=v.timeline.parts.slice(1).map(x=>x.at/30)
  if(v.timeline.parts[0]?.a>0)joins.unshift(0)
  if(v.timeline.parts.at(-1)?.b<p.frames)joins.push(v.timeline.length/30)
@@ -753,6 +786,9 @@ function playback(final=false){
  let join=joins.reduce((a,b)=>Math.abs(a-t)<=Math.abs(b-t)?a:b)
  seekSource(v.timeline.toSource(Math.max(0,join-1.5)));v.tryPlay()
  })
+ update()
+ }
+ v.refreshCut()
  $('timer').textContent='Loading edit…'
  connectPreview(v,p.id,p.version)
  }
@@ -822,7 +858,18 @@ function paint(){
  root.onmouseup=e=>{
  if(busy||root.adjust||e.button>0||e.target.closest('.gapTarget,.speechMark,.rangeGrip'))return
  const r=getSelection()
+ const start=root.blankStart
+ root.blankStart=null
  let [a,b]=transcriptSelection(root,e)
+ if(start&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>3){
+  const hit=e.target.closest('span[data-i]')
+  const end=hit?+hit.dataset.i:nearestBoundary(root,e)
+  if(end!=null){
+   const forward=end>=start.boundary
+   a=Math.max(0,Math.min(p.words.length-1,start.boundary-(forward?0:1)))
+   b=Math.max(0,Math.min(p.words.length-1,end-(!hit&&end>start.boundary?1:0)))
+  }
+ }
  if(a==null){
   if(page===1&&(e.target===root||e.target.matches('.wordBand'))){
    const boundary=nearestBoundary(root,e)
@@ -874,7 +921,7 @@ function installReviewMenu(){
  menu.id='wordMenu';menu.hidden=true
  menu.setAttribute('role','group');menu.setAttribute('aria-label','Review highlighted phrase')
  menu.innerHTML='<button id="wordKeep">↶ Restore</button><button id="wordCut">× Cut</button>'
- menu.insertAdjacentHTML('afterbegin','<div id="gapControls" hidden><div class="gapHead">Original gap<output id="gapOriginal"></output></div><div class="gapHead"><label for="gapLeave">Pause length</label><output id="gapValue" for="gapLeave"></output></div><input id="gapLeave" type="range" min="0" step="1"><button id="gapApply" type="button">Apply duration</button><button id="checkJoin">Preview join</button><p id="gapLocked" hidden>Only the pause will be restored. Cut words stay out.</p></div>')
+ menu.insertAdjacentHTML('afterbegin','<div id="gapControls" hidden><div class="gapHead">Original gap<output id="gapOriginal"></output></div><div class="gapHead"><label for="gapLeave">Pause length</label><output id="gapValue" for="gapLeave"></output></div><input id="gapLeave" type="range" min="0" step="0.1"><button id="gapApply" type="button">Apply duration</button><button id="checkJoin">Preview join</button><p id="gapLocked" hidden>Only the pause will be restored. Cut words stay out.</p></div>')
  area.append(menu)
  const slider=$('gapLeave')
  function showDuration(){
@@ -899,7 +946,8 @@ function installReviewMenu(){
  hide();sel=null
  task(async()=>{
  await save('edit',draft,true,recordEdit(previous))
- msg(keep===limit?'Gap kept':keep===0?'Gap cut':'Pause set to '+(keep/30).toFixed(2)+'s')
+ const actual=$('script').gapList?.get(id)?.keep??keep
+ msg(actual>keep+.00001?'Kept '+(actual/30).toFixed(2)+'s to protect speech':keep===limit?'Gap kept':keep===0?'Gap cut':'Pause set to '+(keep/30).toFixed(2)+'s')
  })
  }
  $('gapApply').onclick=()=>applyGap(Number(slider.value))
@@ -992,13 +1040,18 @@ function installReviewMenu(){
  menu.onpointerleave=leave
  script.onpointerdown=e=>{
   hide()
+  script.blankStart=null
+  if(!busy&&!e.button&&!e.shiftKey&&!e.target.closest('span[data-i],.gapTarget,.speechMark,.rangeGrip')){
+   const boundary=nearestBoundary(script,e)
+   if(boundary!=null)script.blankStart={boundary,x:e.clientX,y:e.clientY}
+  }
   if(e.shiftKey&&sel&&e.pointerType==='mouse')getSelection().removeAllRanges()
  }
  script.addEventListener('mousedown',e=>{
   if(e.button||e.target.closest('.gapTarget,.speechMark'))return
   if(e.shiftKey&&sel)e.preventDefault()
   document.addEventListener('mouseup',up=>{
-   if(script.isConnected&&!script.contains(up.target)&&!getSelection().isCollapsed&&script.contains(getSelection().anchorNode))script.onmouseup(up)
+   if(script.isConnected&&!script.contains(up.target)&&(script.blankStart||!getSelection().isCollapsed&&script.contains(getSelection().anchorNode)))script.onmouseup(up)
   },{once:true})
  })
  area.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))hide()})
@@ -1105,11 +1158,17 @@ function resolveYellow(advance){
 function finishScript(){
  task(async()=>{if(p.words.every(w=>w.cut))throw Error('Restore a word first.');if(!p.done)await save('edit',{...payload(),done:true},false);go(2)})
 }
+function openUncutCopy(){
+ if(confirm('Create a separate uncut project from the original video? Your edits stay in this project.'))task(async()=>{await request('uncut-copy',{});await watch(1)})
+}
 function edit(){
  firstPage()
  installReviewMenu()
  refreshReviewQueue()
- if($('uncut'))on('uncut',()=>{if(confirm('Create a separate uncut project from the original video? Your edits stay in this project.'))task(async()=>{await request('uncut-copy',{});await watch(1)})})
+ if($('uncut'))on('uncut',openUncutCopy)
+ $('script').refreshActions=()=>{
+ for(const key of ['restoreTakes','takes','restoreAuto'])$(key).hidden=true
+ $('compareTakes')?.remove()
  const removed=p.words.filter(w=>w.auto==='retake'&&w.cut)
  if(removed.length){
  const b=$('restoreTakes'),compare=el('button','Compare takes');compare.id='compareTakes';compare.onclick=()=>compareTakes(mutate);b.before(compare)
@@ -1130,6 +1189,8 @@ function edit(){
  $('restoreAuto').textContent='Restore auto cuts ('+automatic.length+')'
  on('restoreAuto',()=>mutate(d=>{for(let w of d.words)if(w.auto&&w.cut){undoSpeech(w)}}))
  }
+ }
+ $('script').refreshActions()
  transcriptKeys(mutate)
  function mutate(fn){return task(async()=>{const before=payload(),d=structuredClone(before);await fn(d);d.done=false;await save('edit',d,true,recordEdit(before))})}
  for(let key of ['cut','keep','spell'])on(key,()=>{
@@ -2807,7 +2868,7 @@ function setupShelf(){
  on('again',()=>{if(sel){iter++;$('q').value=keywords();search()}})
 }
 function cleanupSummary(){
- return '<details class="cleanup"><summary>Browser Edition 3.9.6 · '+p.w+' × '+p.h+' · '+p.words.filter(w=>w.cut).length+(p.words.filter(w=>w.cut).length===1?' word cut · ':' words cut · ')+((p.frames-p.editedFrames)/30).toFixed(1)+'s removed</summary><p>History retains saved edits in this browser while storage is available. Use Transfer to save a copy before clearing browser data.</p><div class="row"><a class="btn" download="transcript.txt" href="'+path('transcript.txt')+'">Transcript ↓</a><button id="uncut">Open uncut copy</button></div></details>'
+ return '<details class="cleanup"><summary>Browser Edition 3.9.7 · '+p.w+' × '+p.h+' · '+p.words.filter(w=>w.cut).length+(p.words.filter(w=>w.cut).length===1?' word cut · ':' words cut · ')+((p.frames-p.editedFrames)/30).toFixed(1)+'s removed</summary><p>History retains saved edits in this browser while storage is available. Use Transfer to save a copy before clearing browser data.</p><div class="row"><a class="btn" download="transcript.txt" href="'+path('transcript.txt')+'">Transcript ↓</a><button id="uncut">Open uncut copy</button></div></details>'
 }
 function firstPage(){
  $('main').innerHTML=`<section id="workspace"><div id="importRow"></div><h1>Transcript</h1>
@@ -2826,7 +2887,7 @@ function firstPage(){
  <p id="autoModeText"></p><div id="pairGrid"><div id="autoList"></div><aside id="pairPane" hidden><div class="row"><strong id="pairName"></strong><button id="pairBack" class="push" aria-label="Close preview">×</button></div><video id="pairVideo" controls playsinline loop hidden></video><p id="pairInfo" role="status"></p><p id="pairLine"></p></aside></div>
  <div class="row autoActions"><button id="autoCancel">Cancel</button><button id="autoSave" class="primary push">Add selected</button></div></dialog>
  <div id="highlightDock"><div id="highlightNav" aria-label="Highlights"></div><div id="selection" hidden><div class="row"><strong id="rangeLabel"></strong><span id="rangeTime"></span><button id="unlink" class="push" title="Remove highlight" aria-label="Remove highlight"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="clearRange" aria-label="Clear selection">×</button></div><div id="quote"></div><div class="row"><button id="markWords">Save highlight</button><div id="layers" class="row"></div></div><div id="sceneSuggestion" hidden></div><div id="stylePreview"></div><div class="row"><input id="note" placeholder="Optional scene direction" style="flex:1"><button id="saveNote">Save note</button></div></div>
- </div><div id="script"></div><p>Space plays or pauses the preview. Drag the mint handles on a saved highlight to adjust its words. Shift-click to extend a selection. Click between words to place the cursor. Backspace cuts left, Delete cuts right. Hover or tap a gap to restore, cut or shorten it. Clean gaps respects your choices. Review fillers, repeats and yellow words the same way. Numbered highlights can contain a scene and typography.</p><button id="restoreAuto" hidden>Restore auto cuts</button>
+ </div><div id="script"></div><p>Space plays or pauses the preview. Drag the mint handles on a saved highlight to adjust its words. Shift-click to extend a selection. Click between words to place the cursor. Backspace or Mac Delete cuts left, Delete or Fn + Delete cuts right. Hover or tap a gap to restore, cut or shorten it. Clean gaps respects your choices. Review fillers, repeats and yellow words the same way. Numbered highlights can contain a scene and typography.</p><button id="restoreAuto" hidden>Restore auto cuts</button>
 
  <details><summary>Script comments (${p.comments.length})</summary><div id="notes"></div></details></section>
  <section id="shelf"><div class="row"><h2>Scene library</h2><button class="push" id="ref">＋ Add style</button></div>

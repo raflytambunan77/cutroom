@@ -71,11 +71,11 @@ function transcriptSelection(root,e){
  if(word)return [+word.dataset.i,+word.dataset.i]
  return []
 }
-function transcriptCaret(root,index){
+function transcriptCaret(root,index,painted=false){
  root.hideReview?.()
  sel=null
  $('selection').hidden=true;$('web').hidden=true
- highlightNav();paint()
+ if(!painted){highlightNav();paint()}
  root.boundary=Math.max(0,Math.min(p.words.length,index))
  const atEnd=root.boundary===p.words.length
  const node=$('w'+(atEnd?root.boundary-1:root.boundary))
@@ -89,27 +89,41 @@ function nearestBoundary(root,e){
   for(const r of node.getClientRects()){
    const dy=Math.max(0,r.top-e.clientY,e.clientY-r.bottom)
    const dx=Math.max(0,r.left-e.clientX,e.clientX-r.right)
-   const distance=dy*dy*3+dx*dx
+   const distance=dy*100000+dx
    if(distance<best){best=distance;index=+node.dataset.i+(e.clientX>(r.left+r.right)/2?1:0)}
   }
  }
- if(best<28*28)return index
+ return index
 }
 function transcriptKeys(mutate){
  const root=$('script')
  root.tabIndex=0
- root.addEventListener('keydown',e=>{
+ const workspace=$('workspace')
+ workspace.addEventListener('pointerdown',e=>{
+  if(e.button||e.shiftKey||e.target!==workspace)return
+  const bounds=root.getBoundingClientRect()
+  if(e.clientY<bounds.top-8||e.clientY>bounds.bottom+8)return
+  root.blankStart={boundary:nearestBoundary(root,e),x:e.clientX,y:e.clientY}
+  document.addEventListener('mouseup',up=>{
+   if(root.isConnected&&root.blankStart&&!root.contains(up.target))root.onmouseup(up)
+  },{once:true})
+ })
+ root.setAttribute('aria-keyshortcuts','Delete Backspace')
+ root.handleDelete=e=>{
   if(busy||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||
-     (e.target!==root&&!e.target.matches('span[data-i]')))return
-  if(!['Delete','Backspace'].includes(e.key))return
+     e.target.isContentEditable||e.target.closest('input,textarea,select,video,[role="textbox"],.rangeGrip')||
+     document.querySelector('dialog[open]')||root.adjust)return
+  const backward=e.key==='Backspace'||e.code==='Backspace'
+  if(!backward&&e.key!=='Delete'&&e.code!=='Delete')return
+  if(!sel&&root.boundary==null&&!e.target.matches('#script span[data-i]'))return
   e.preventDefault()
   if(e.repeat)return
   let range=sel
-  const focus=e.target.dataset.i
+  const focus=e.target.closest('#script span[data-i]')?.dataset.i
   if(focus!=null)range={i:+focus,j:+focus}
   if(!range){
    if(root.boundary==null)return
-   const step=e.key==='Backspace'?-1:1
+   const step=backward?-1:1
    let i=root.boundary+(step<0?-1:0)
    while(p.words[i]?.cut)i+=step
    if(!p.words[i])return
@@ -124,10 +138,11 @@ function transcriptKeys(mutate){
     w.cut=true;w.flag=false;w.kept=false
    }
   }).then(()=>{
-   if(id===p.id&&page===1&&root!==$('script'))transcriptCaret($('script'),e.key==='Backspace'?i:j+1)
+   if(id===p.id&&page===1&&!sel)transcriptCaret($('script'),backward?i:j+1,true)
   })
- })
+ }
 }
+document.addEventListener('keydown',e=>{if(page===1)$('script')?.handleDelete?.(e)})
 
 // Keep one saved scene while previewing a different word range.
 function highlightHandles(root,scene){

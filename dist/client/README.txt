@@ -1,7 +1,9 @@
-Cutroom 3.9.6 / Browser Edition
+Cutroom 3.9.7 / Browser Edition
 Launch Cutroom at https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/
 When an update appears, finish pending work and choose Update. Saved edits stay in this browser on the same origin.
-Clean gaps defaults to 0.10 seconds for pauses over 0.6 seconds. Existing pause settings and individual adjustments are preserved.
+Clean gaps targets 0.02 seconds for pauses over 0.6 seconds. Existing projects keep their saved target. Choose the 0.02s preset to change it. Retained word timestamps take priority over the target, including for manual cuts.
+Drag from whitespace to select words. Delete or Backspace cuts the selection. At a caret, Mac Delete cuts left and Fn + Delete cuts right.
+Use Videos → Share project for an editable link. Anyone with this link can download the source, edit and remove the cloud copy. Use Review for feedback. Work on one device at a time.
 Press Space to play or pause the preview. Enter selects a focused transcript word.
 Devices enables optional encrypted project sync on the hosted app. Save your private code, wait for Synced, then enter it under Devices on another device. Use Sync now when returning. Work on one device at a time. Original footage, assets, saved settings and edit history sync. Proxy files, exports, unsaved changes and private review management credentials stay local. Anyone with the code has full access. Remove cloud copy before discarding the code. Keep an independent backup.
 History keeps saved edit points in the current browser. Transfer copies start a separate history.

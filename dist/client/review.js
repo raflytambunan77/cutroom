@@ -154,6 +154,18 @@ function select(){
 function draw(){
  const {words,log,length}=state
  const scroll=$('script').scrollTop, noteScroll=$('notes')?.scrollTop||0
+ $('script').onpointerdown=e=>{
+  if(e.button||e.target.closest('.word,time')||!spans.length)return
+  let best=Infinity,nearest
+  for(const [i,w] of spans.entries()){
+   const box=w.getBoundingClientRect()
+   const y=Math.max(0,box.top-e.clientY,e.clientY-box.bottom)
+   const x=Math.max(0,box.left-e.clientX,e.clientX-box.right)
+   const score=y*100000+x
+   if(score<best){best=score;nearest=i}
+  }
+  spans[nearest]?.onpointerdown(e)
+ }
  $('script').replaceChildren();$('marks').replaceChildren();$('history').replaceChildren()
  spans=[];cuts=[];index=-1
  let line,start=-1,removed=0
@@ -168,7 +180,8 @@ function draw(){
  word.onpointerdown=e=>{if(!e.shiftKey||from<0)from=i;to=i;drag=e.pointerType!=='touch';select();jump(w.a)}
  word.onpointerenter=()=>{if(drag){to=i;select()}}
  word.onkeydown=e=>{if(e.key==='Enter'){if(!e.shiftKey||from<0)from=i;to=i;select();jump(w.a)}}
- line.append(word,' ');spans.push(word)
+ if(line.childNodes.length)line.lastChild.append(' ')
+ line.append(word);spans.push(word)
  if(w.cut){
  removed++
  if(words[i-1]?.cut)cuts.at(-1).b=w.b
@@ -281,7 +294,9 @@ events.addEventListener("keydown",e=>{
  if(local||!state||e.target.matches('input,textarea,select,video'))return
  if(e.target.matches('button')&&e.key===' ')return
  if(e.key===' '&&!embedded&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('play').click()}
- if(e.key==='Delete')$('cut').click()
+ if((e.key==='Delete'||e.key==='Backspace'||e.code==='Backspace')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.isComposing&&!e.target.isContentEditable&&from>=0){
+  e.preventDefault();if(!e.repeat)$('cut').click()
+ }
  if(e.key==='Escape'){from=to=-1;select()}
 })
 if(embedded){

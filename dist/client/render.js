@@ -120,7 +120,7 @@ function sceneRange(i,j){
  const start=Math.round(map.toCut(p.words[i].a/30)*30)
  let end=Math.round(map.toCut(p.words[j].b/30)*30)
  // Carry the last visual over the audio handle to avoid a two-frame camera flash.
- if(end>start&&p.editedFrames-end<=2&&p.words.slice(j+1).every(w=>w.cut))end=p.editedFrames
+ if(end>start&&p.editedFrames-end<=2&&p.words.slice(j+1).every(w=>w.cut))end=Math.round(p.editedFrames)
  return [start,end]
 }
 // Only the original camera/import track defines the delivery format.
@@ -195,7 +195,7 @@ async function renderRange(i,j,fx,full=false){
  for(const {start,end,offset} of exportParts(p,fps)){
  for(let k=start;k<Math.min(count,end);k++)times.push((offset+k-start+.45)/fps)
  }
- }else for(const [a,b,t] of p.kept)for(let k=Math.max(from,t);k<Math.min(to,t+b-a);k++)times.push((a+k-t+.45)/30)
+ }else for(const [a,b,t] of p.kept)for(let k=Math.max(from,Math.round(t));k<Math.min(to,Math.round(t+b-a));k++)times.push(Math.min(b-.001,Math.max(a,a+k-t+.45))/30)
  let active,other,n=0
  try{
  await output.start()

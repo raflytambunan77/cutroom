@@ -50,19 +50,22 @@ async function audioPlan(from,to,full,volume=p.volume,duck=p.duck,fades=p.fades|
  let envelope=0
  return {close(){voice?.close();music?.close()},async *blocks(){
  for(let lo=from;lo<to;lo+=240){
- const hi=Math.min(to,lo+240),n=(hi-lo)*1600
+ const hi=Math.min(to,lo+240),n=Math.round((hi-lo)*1600)
+ if(!n)continue
  const block=new AudioBuffer({length:n,numberOfChannels:2,sampleRate:48000})
  if(voice)for(const [a,b,t] of p.kept){
  const first=Math.max(t,lo),last=Math.min(t+b-a,hi)
  if(last<=first)continue
- const slice=await voice.read((a+first-t)/30,(last-first)*1600)
+ const offsetSamples=Math.round((first-lo)*1600),samples=Math.round((last-lo)*1600)-offsetSamples
+ if(samples<=0)continue
+ const slice=await voice.read((a+first-t)/30,samples)
  for(let c=0;c<2;c++){
  const chan=slice[c]
  for(let k=0;k<120;k++){
  if(first===Math.max(from,t))chan[k]*=k/120
  if(last===Math.min(to,t+b-a))chan[chan.length-k-1]*=k/120
  }
- block.copyToChannel(chan,c,(first-lo)*1600)
+ block.copyToChannel(chan,c,offsetSamples)
  }
  }
  if(music){
@@ -86,7 +89,7 @@ async function audioPlan(from,to,full,volume=p.volume,duck=p.duck,fades=p.fades|
 async function mixWav(){
  const plan=await audioPlan(0,p.editedFrames,true)
  if(!plan)return null
- const bytes=p.editedFrames*6400
+ const bytes=Math.round(p.editedFrames*1600)*4
  if(bytes>4294967259){plan.close();throw Error('Mix too long for WAV. Turn off the optional mix.')}
  const header=new ArrayBuffer(44),v=new DataView(header)
  for(const [at,str] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])new Uint8Array(header,at,str.length).set(new TextEncoder().encode(str))

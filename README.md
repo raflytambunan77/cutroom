@@ -1,4 +1,4 @@
-# Cutroom 3.9.6 · Browser Edition
+# Cutroom 3.9.7 · Browser Edition
 
 [![Launch Cutroom](.github/launch.svg)](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/)
 
@@ -12,6 +12,8 @@ Open **Devices → Enable device sync**. Wait for **Synced** and copy the privat
 
 Sync uploads an encrypted copy of the original media, saved edits, assets and history. Proxies, exports and review owner credentials stay local. Anyone with the code can open, change or delete the cloud copy. Keep it private and save a separate backup through **Devices → File transfer**.
 
+Choose **Videos → Share project** to give a trusted editor full access to the synced project. Anyone with the link can download footage, edit the project and remove its cloud copy. Use **Review** for feedback instead.
+
 ## Staying up to date
 
 From 3.9.4 onward, visible editor and review tabs check their host every 15 seconds and on return. Choose **Update** after saving or **Later** to keep working. Older tabs need one refresh after saving. Keep the same browser profile and site address to retain projects. Make a Transfer backup before changing devices or clearing browser storage.
@@ -20,7 +22,9 @@ For a Git clone, switch to the rolling branch with `git switch latest` on a clea
 
 ## Playback and editing
 
-Clean gaps now defaults to 0.10 seconds for pauses longer than 0.6 seconds. Previous timing choices and manually adjusted gaps stay intact.
+Clean gaps targets 0.02 seconds for pauses longer than 0.6 seconds. Cutroom keeps more time where a pause overlaps a retained word. Existing projects keep their saved target until you change it.
+
+Start dragging in whitespace to select words. Delete or Backspace cuts a selection. At a caret on Mac, Delete cuts left and Fn + Delete cuts right.
 
 Press **Space** to play or pause the preview. Press **Enter** to select a focused transcript word. Text fields keep their usual keyboard behavior.
 

@@ -332,7 +332,7 @@ function historyDescription(a,b,entry){
  return ['Changed highlight '+(k+1),sceneTitle(s)+' · '+detail]
 }
 const historyLabels={'accept-review':'Applied review edits',checkpoint:'Applied restore point',music:'Updated music',color:'Changed color',subtitles:'Changed subtitles',reviewMix:'Updated mix',shots:'Changed framing',framing:'Reframed visual'}
-const editFields=['words','scenes','previousHighlights','joinPlan','gaps','gapTargetFrames','gapKeeps','gapOffsets','gapRestores','music','track','volume','fades','loopSeconds','duck','shots','color','subtitles','done']
+const editFields=['words','scenes','previousHighlights','joinPlan','gaps','gapTargetFrames','gapKeeps','gapOffsets','gapRestores','music','track','volume','fades','musicRange','loopSeconds','duck','shots','color','subtitles','done']
 let historyOrigin={}
 function recordEdit(){return {record:true}}
 function editDelta(a,b,op,at,legacy=false){

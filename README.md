@@ -1,4 +1,4 @@
-# Cutroom 3.9.8 · Browser Edition
+# Cutroom 3.10.6 · Browser Edition
 
 [![Launch Cutroom](.github/launch.svg)](https://cutroom-ember-v3-rafly.regal-frost-7736.chatgpt.site/)
 
@@ -6,13 +6,19 @@
 
 **Use the launch button to edit in your browser.** No download is required. For a source download, choose the Cutroom Browser ZIP under Releases. Numbered branches preserve individual releases. Follow `latest` for automatic source updates.
 
+## New in 3.10.6
+
+**Screen above speaker** eases the speaker into position as the panel appears and returns to the original framing as it fades out. Review and video export keep the camera on its original timeline for inset scenes with available source media. Reapply the style to refresh older rendered clips.
+
+The launch button opens the separately hosted app. Check its displayed version before editing. The release ZIP contains the version named above.
+
 ## Continue on another device
 
 Open **Devices → Enable device sync**. Wait for **Synced** and copy the private code. Open Cutroom on your other device, enter the code in **Devices** and choose **Open project**. Use **Sync now** when switching back. Work on one device at a time.
 
 Sync uploads an encrypted copy of the original media, saved edits, assets and history. Proxies, exports and review owner credentials stay local. Anyone with the code can open, change or delete the cloud copy. Keep it private and save a separate backup through **Devices → File transfer**.
 
-Choose **Videos → Share project** to give a trusted editor full access to the synced project. Anyone with the link can download footage, edit the project and remove its cloud copy. Use **Review** for feedback instead.
+Choose **Share → Editing link** to give a trusted editor full access to the synced project. Anyone with the link can download footage, edit the project and remove its cloud copy. Choose **Share → Review link** to request feedback on a draft.
 
 ## Staying up to date
 
@@ -32,7 +38,7 @@ Press **Space** to play or pause the preview. Press **Enter** to select a focuse
 
 1. Drop a video onto Transcript. Choose cleanup settings, then review the cut.
 2. Assign scenes and typography. Drag the mint handles to resize a highlight.
-3. Prepare assets, music, color and subtitles.
+3. Prepare assets, music, color and subtitles. Drag the middle of the waveform selection to move it while keeping its duration.
 4. Share a review draft and review feedback.
 5. Export a video or a Final Cut Pro 7 XML package.
 

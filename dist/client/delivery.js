@@ -47,6 +47,7 @@ async function audioReader(key){
 async function audioPlan(from,to,full,volume=p.volume,duck=p.duck,fades=p.fades||[.1,.25]){
  const voice=await audioReader(p.source),music=full&&p.music?await audioReader(p.music):null
  if(!voice&&!music)return null
+ const [musicIn,musicOut]=music?songBounds(p,music.duration):[0,0]
  let envelope=0
  return {close(){voice?.close();music?.close()},async *blocks(){
  for(let lo=from;lo<to;lo+=240){
@@ -69,9 +70,9 @@ async function audioPlan(from,to,full,volume=p.volume,duck=p.duck,fades=p.fades|
  }
  }
  if(music){
- const len=Math.max(1,Math.round(music.duration*48000)),l=block.getChannelData(0),r=block.getChannelData(1)
+ const len=Math.max(1,Math.round((musicOut-musicIn)*48000)),l=block.getChannelData(0),r=block.getChannelData(1)
  for(let i=0;i<n;){
- const offset=((lo-from)*1600+i)%len,count=Math.min(n-i,len-offset),song=await music.read(offset/48000,count)
+ const offset=((lo-from)*1600+i)%len,count=Math.min(n-i,len-offset),song=await music.read(musicIn+offset/48000,count)
  for(let j=0;j<count;j++,i++){
  const peak=Math.max(Math.abs(l[i]),Math.abs(r[i]))
  envelope=Math.max(peak,envelope*.9998)

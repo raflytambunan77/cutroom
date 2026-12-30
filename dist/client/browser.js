@@ -12,6 +12,18 @@ async function storeOp(name,method,...args){
  const r=tx.objectStore(name)[method](...args)
  return new Promise((ok,no)=>{tx.oncomplete=()=>ok(r.result);tx.onabort=()=>no(tx.error||Error('Storage full. Export a backup.'))})
 }
+async function readProjectMedia(id){
+ const tx=(await db).transaction(['projects','files'],'readonly')
+ const range=IDBKeyRange.bound(id+'/',id+'/\uffff')
+ const project=tx.objectStore('projects').get(id),media=tx.objectStore('files')
+ // Ordered keys and blobs come from one consistent snapshot, even across tabs.
+ const keys=media.getAllKeys(range),blobs=media.getAll(range)
+ await new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error||Error('Unable to read project files.'))})
+ if(!project.result||project.result.trash)throw Error('Reopen the video library to select a saved project.')
+ resetFiles()
+ keys.result.forEach((key,i)=>bindFile(key.slice(id.length+1),blobs.result[i]))
+ return project.result
+}
 function bindFile(key,blob){
  if(urls.has(key))URL.revokeObjectURL(urls.get(key))
  files.set(key,blob);urls.set(key,URL.createObjectURL(blob))
@@ -843,7 +855,8 @@ async function combineScene(s){
  s.stale=false
  s.kind=(v||t)?.kind||'Highlight';s.file=(v||t)?.file||'';s.credit=v?.credit
  if(t&&(!v||v.file)&&(!t.file||v)){
- const blob=await renderRange(s.i,s.j,{base:v?.file,title:t})
+ const paired=v?.recipe?.style===505&&t.kind===listStyle
+ const blob=await renderRange(s.i,s.j,paired?{speaker:v.recipe,title:t}:{base:v?.file,title:t})
  s.file=await saveFile(blob,'scene-'+uid()+'.mp4')
  }
 }
@@ -854,12 +867,10 @@ async function browserRequest(op,d,file,history){
  if(key==='upload')return id==='new'?createProject(file):{file:await saveFile(file,'upload-'+uid()+'.'+ext.replace(/\W/g,''))}
  if(key==='projects'||key==='trash')return (await storeOp('projects','getAll')).filter(x=>!!x.trash===(key==='trash')).sort((a,b)=>b.updated-a.updated).map(({editHistory,...x})=>({...x,duration:x.frames/30,scenes:x.scenes.length}))
  if(key==='state'){
- const x=await storeOp('projects','get',id);resetFiles()
- for(const k of await storeOp('files','getAllKeys',IDBKeyRange.bound(id+'/',id+'/\uffff')))bindFile(k.slice(id.length+1),await storeOp('files','get',k))
+ const x=await readProjectMedia(id)
  if(files.has('edit-proxy.mp4'))x.proxy='edit-proxy.mp4'
  if(!x.silences&&x.gaps){x.gaps=false;timeline(x);x.output=''}
- await readSourceFormat(x)
- await refreshTimeline(x)
+ await Promise.all([readSourceFormat(x),refreshTimeline(x)])
  x.pins=pins;bindFile('transcript.txt',new Blob([x.words.filter(w=>!w.cut).map(w=>w.t).join(' ')]))
  return x
  }
@@ -905,7 +916,7 @@ async function browserRequest(op,d,file,history){
  await refreshTimeline(x);await alignScenes(x);break
  }
  case 'edit':Object.assign(x,d);await refreshTimeline(x);await alignScenes(x);break
- case 'music':Object.assign(x,{fades:d.fades||x.fades,duck:!!d.duck,music:d.file,loopSeconds:d.loopSeconds,track:d.track,volume:Number(d.volume)});break
+ case 'music':Object.assign(x,{fades:d.fades||x.fades,duck:!!d.duck,music:d.file,musicRange:d.musicRange||null,loopSeconds:d.loopSeconds,track:d.track,volume:Number(d.volume)});break
  case 'library':x.library.push(d);break
  case 'resize-highlight':{
   const target=x.scenes.find(r=>r.i===d.from.i&&r.j===d.from.j)
@@ -950,7 +961,7 @@ async function browserRequest(op,d,file,history){
  item.file=await saveFile(blob,'upload-'+uid()+'.'+ref.url.split('.').pop().replace(/\W/g,''));item.credit=ref
  }
  if(d.slot==='type'||d.kind==='Typography')a.layers.type={...item,art:d.art||d.file,sequence:d.sequence,custom:d.custom??'',back:d.back,level:d.level}
- else if(!d.marker){delete a.framing;a.reviewRoll=!!d.reviewRoll;a.layers.visual=d.art?{...item,art:d.art,recipe:d.recipe}:item}
+ else if(!d.marker){delete a.framing;a.reviewRoll=!!d.reviewRoll;a.layers.visual=(d.art||d.recipe)?{...item,art:d.art,recipe:d.recipe}:item}
  await combineScene(a);break
  }
  default:throw Error('Unsupported action '+key)

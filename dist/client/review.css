@@ -35,3 +35,16 @@ main:not([hidden]){display:grid;grid-template-columns:minmax(290px,1fr) minmax(3
  main:has(#body:focus) #quickComment{display:none}
  #comments{margin-bottom:64px}
 }
+
+#transcript .tools[hidden],#transcript button[hidden]{display:none!important}
+#transcript #script{-webkit-user-select:none;user-select:none}
+#script .word.sel,#script .word.sel.now{background:#ffc19d!important;color:#23160f!important;box-shadow:inset 0 -2px #ff7946!important;text-shadow:none}
+#script .word.now:not(.sel){background:#a8dcff!important;color:#142133!important}
+#script .word.deleted{text-decoration:line-through 2px #ed665a}
+#transcript footer{flex-shrink:0}
+#transcript footer .tools{gap:5px;display:flex;flex-wrap:wrap}
+#transcript footer button{padding:8px 11px;font-weight:600}
+#transcript #cut{background:#53282a;color:#ffb2a7}
+#transcript #keep{background:#163d32;color:#9aebc3}
+#transcript #roll,#transcript #rangeEnd.on{background:#ff6938;color:#190d08}
+#transcript #tip{font-size:12px;margin:6px 0 0}

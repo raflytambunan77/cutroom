@@ -120,7 +120,7 @@ function frameControls(scene,box){
  const d=sheet('Frame B-roll',media(scene.file)+'<div class="row"><label>Scale <select id="fitShot"><option value="fit">Fit</option><option value="fill">Fill</option></select></label><label>Horizontal focus <input type="range" min="0" max="100" id="focusX"></label><label>Vertical focus <input type="range" min="0" max="100" id="focusY"></label></div><div class="row" id="timingShot"><label>Start (s) <input id="startShot" type="number" min="0" step=".05"></label><label>End behavior <select id="endShot"><option value="loop">Loop</option><option value="hold">Hold last frame</option></select></label></div><p>MP4 and review previews use these settings. XML users should match cropping and held frames against the reference.</p><div class="row"><button class="primary" id="applyShot">Apply framing</button><button id="cancelFrame">Cancel</button></div>')
  const m=d.querySelector('.asset'),f=scene.framing||{},video=m.tagName==='VIDEO'
  m.style.cssText='display:block;width:auto;height:32vh;max-width:100%;background:black;aspect-ratio:'+p.w+'/'+p.h+';margin:auto'
- $('fitShot').value=f.fit||'fit';$('focusX').value=f.x??50;$('focusY').value=f.y??50
+ $('fitShot').value=f.fit||'fill';$('focusX').value=f.x??50;$('focusY').value=f.y??50
  $('timingShot').hidden=!video;$('startShot').value=f.start||0;$('endShot').value=f.end||'loop'
  const values=()=>({fit:$('fitShot').value,x:+$('focusX').value,y:+$('focusY').value,start:+$('startShot').value,end:$('endShot').value})
  const redraw=()=>{const z=values();m.style.objectFit=z.fit==='fill'?'cover':'contain';m.style.objectPosition=z.fit==='fill'?z.x+'% '+z.y+'%':'center'}

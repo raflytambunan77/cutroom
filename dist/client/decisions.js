@@ -132,13 +132,13 @@ function returnToReview(){
  reviewReturn=null
  go(4)
  if(!back||p.id!==back.project||page!==4)return
- if(back.version&&files.has(back.version+'.mp4')){
+ if(back.version&&files.has(back.version+'.mp4')&&!$('player')?.timeline){
  $('versions').value=back.version
  $('versions').onchange()
  $('player').currentTime=back.at
  }else if($('player')?.timeline)seekSource(back.source)
 }
-function reviewBroll(record,a,b,comment=''){
+function reviewBroll(record,a,b,comment='',asset){
  const script=record.script
  if(!script?.[a]||busy)return
  const v=$('player')
@@ -155,7 +155,7 @@ function reviewBroll(record,a,b,comment=''){
  if(!first.options.length){d.close();return msg('No kept words here.')}
  const options=[...first.options].map(o=>+o.value)
  first.value=options.find(i=>i>=a)??options.at(-1)
- const single=a===b
+ const single=a===b&&!asset
  if(single)b=options.filter(i=>i>=a&&script[i].b<=script[a].a+3).at(-1)??a
  last.value=options.filter(i=>i<=b&&i>=+first.value).at(-1)??first.value
  const match=p.scenes.find(s=>s.i<=script[+first.value].index&&s.j>=script[+first.value].index)
@@ -199,6 +199,20 @@ function reviewBroll(record,a,b,comment=''){
  if(file){returnToReview();markLatest()}
  else{manualFocus=i;go(2);seekSource(p.words[i].a/30)}
  })
+ }
+ if(asset){
+ const apply=el('button','Use reviewer B-roll','primary')
+ $('uploadShot').before(apply)
+ apply.onclick=async()=>{
+  if(busy||$('uploadShot').disabled)return
+  apply.disabled=true
+  try{
+   const res=await fetch(asset.url)
+   if(!res.ok)throw Error('Attachment unavailable.')
+   const blob=await res.blob()
+   if(d.open)choose('Uploaded B-roll',new File([blob],'review.'+asset.ext,{type:blob.type}))
+  }catch(e){info.textContent=e.message}finally{apply.disabled=false}
+ }
  }
  $('stockShot').onclick=()=>choose(types[3])
  $('webShot').onclick=()=>choose(types[0])

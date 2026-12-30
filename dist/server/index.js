@@ -226,11 +226,40 @@ async function serve(req,bucket,url){
  const current=await object.json()
  check(!current.root,'Revoke the original review link instead.',409)
  const keys=versions(id,current).flatMap(v=>['reviews/'+v.key+'/review.json','reviews/'+v.key+'/video'])
- await bucket.delete(keys);return send({ok:true})
+ for(const v of versions(id,current)){
+  const attachments=await bucket.list({prefix:'reviews/'+v.key+'/roll/'})
+  for(const o of attachments.objects)keys.push(o.key)
+ }
+ for(let i=0;i<keys.length;i+=500)await bucket.delete(keys.slice(i,i+500))
+ return send({ok:true})
  }
  const s=await object.json()
  const actor=req.headers.get('x-reviewer')||''
  const owner=object.customMetadata.owner===req.headers.get('x-owner')
+ if(action==='roll'){
+ const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'}
+ if(!write){
+ const asset=s.notes.find(n=>n.asset&&n.asset.key===part)?.asset
+ check(asset,'Attachment unavailable',404)
+ const obj=await bucket.get(base+'roll/'+asset.key)
+ check(obj,'Attachment unavailable',404)
+ return new Response(obj.body,{headers:{...headers,'Content-Type':asset.type,'Content-Security-Policy':"default-src 'none'; sandbox"}})
+ }
+ check(owner||s.access==='suggest','Editing access required.',403)
+ const type=req.headers.get('content-type'),size=Number(req.headers.get('content-length'))
+ check(Object.hasOwn(allowed,type)&&size>0&&size<=32*1024**2,'Choose a JPG, PNG, WebP, MP4, MOV or WebM up to 32 MB.')
+ check(s.notes.filter(n=>n.asset).length<80&&s.notes.reduce((m,n)=>m+(n.asset?.size||0),0)+size<=512*1024**2,'Attachment limit reached for this draft.')
+ const a=Number(url.searchParams.get('a')),b=Number(url.searchParams.get('b'))
+ check(Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>=a&&b<s.words.length)
+ check(url.searchParams.get('rev')===String(s.rev),'New edits arrived. Select the words and retry.',409)
+ const key=token()
+ change(s,{type:'note',at:s.words[a].a,text:'B-roll · '+s.words.slice(a,Math.min(b+1,a+10)).map(w=>w.t).join(' ').slice(0,250),name:'Reviewer'},actor)
+ s.notes.at(-1).asset={key,type,ext:allowed[type],size,a,b}
+ await bucket.put(base+'roll/'+key,req.body)
+ const saved=await bucket.put(file,JSON.stringify(s),{onlyIf:{etagMatches:object.etag},customMetadata:{...object.customMetadata,revision:String(s.rev)}})
+ if(!saved){await bucket.delete(base+'roll/'+key);check(false,'New edits arrived. Retry.',409)}
+ return send({ok:true})
+ }
  if(write&&action==='verify'){check(owner,'Owner required',403);return send({version:s.version,root:s.root||id})}
  if(write){
  const d=await json(req)

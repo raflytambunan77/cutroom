@@ -3,7 +3,7 @@ const mixDrafts=new Map(),checkpoints=new Map()
 let previewCache=null,viewing='',lastProject=''
 const mb=n=>(n/1048576).toFixed(1)+' MB'
 function editSignature(x){
- return JSON.stringify([x.kept,x.words.map(w=>[w.t,w.cut]),x.scenes.map(s=>[s.i,s.j,s.file,s.stale,s.framing]),x.color,x.subtitles,x.music,x.volume,x.duck,x.shots,x.fades])
+ return JSON.stringify([x.kept,x.words.map(w=>[w.t,w.cut]),x.scenes.map(s=>[s.i,s.j,s.file,s.stale,s.framing]),x.color,x.subtitles,x.music,x.musicRange,x.volume,x.duck,x.shots,x.fades])
 }
 function sourceAt(parts,sec){
  for(const [a,b,t] of parts||[])if(sec*30<t+b-a)return (a+Math.max(0,sec*30-t))/30
@@ -28,7 +28,7 @@ function reviewScreen(){
  let current=records.find(r=>r.name===viewing)||latest||records[0]
  viewing=current.name
  $('main').innerHTML='<section><small>04 / Review</small><h2>'+esc(p.title)+'</h2><select id="versions" aria-label="Rendered version"></select><p id="renderStatus"></p><div class="row" style="margin:12px 0"><span id="shareSlot" hidden></span></div>'+player(true)+'<div class="row"><a class="btn primary" download="'+viewing+'.mp4" href="'+path(viewing+'.mp4')+'">Download '+viewing+'</a>'+button('Download XML + media','xmlReview')+button('Export feedback','feedback')+'</div><p>XML uses the current edit. Transfer copies exclude rendered movies.</p></section><section id="notes"></section>'
- if(!latest)$('versions').add(new Option('Current edit','current'))
+ $('versions').add(new Option('Current edit','current'))
  for(const r of records)$('versions').add(new Option((r.draft?'Draft ':'Export ')+r.name+' · '+(r.size||'')+' · '+versionSize(r.name)+(r.date?' · '+new Date(r.date).toLocaleString():''),r.name))
  if(!files.has(viewing+'.mp4'))$('main').querySelector('[download]').remove()
  $('versions').value=viewing
@@ -66,7 +66,10 @@ async function titleLayer(s,kind,custom,back='',level){
  if(style==null)throw Error('Reselect the title style for this highlight.')
  const [a,b]=sceneRange(s.i,s.j),shadow=style===302
  const canvas=makeCanvas(p.w,p.h*(shadow?2:1)),sequence=[]
- for(const q of timeShadow(custom||words(s.i,s.j),s.i,s.j,Math.max(1,b-a))){
+ if(style===304){
+ paintStrips(canvas,custom||words(s.i,s.j),level)
+ sequence.push({start:0,file:await autoPNG(canvas)})
+ }else for(const q of timeShadow(custom||words(s.i,s.j),s.i,s.j,Math.max(1,b-a))){
  if(shadow)shadowArt(canvas,q.text,back)
  else paintType(canvas,style,q.text)
  sequence.push({start:q.start,file:await autoPNG(canvas)})
@@ -101,7 +104,7 @@ async function alignScenes(x,only){
  }finally{p=previous}
 }
 function checkpoint(x){
- const fields=['joinPlan','words','scenes','color','subtitles','music','track','loopSeconds','volume','duck','shots','fades','gaps','gapKeeps','gapRestores','gapOffsets','gapTargetFrames','previousHighlights']
+ const fields=['joinPlan','words','scenes','color','subtitles','music','track','musicRange','loopSeconds','volume','duck','shots','fades','gaps','gapKeeps','gapRestores','gapOffsets','gapTargetFrames','previousHighlights']
  return structuredClone(Object.fromEntries(fields.map(k=>[k,x[k]])))
 }
 function attachTools(){

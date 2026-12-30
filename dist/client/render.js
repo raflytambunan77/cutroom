@@ -1,6 +1,6 @@
 // Frame-accurate 30 fps composition and MP4 muxing via WebCodecs.
 let segmenter,maskQueue=Promise.resolve()
-function portraitOf(frame){
+function portraitOf(frame,depth){
  const run=async()=>{
  if(!segmenter){
  segmenter=new SelfieSegmentation({locateFile:name=>new URL(name,location.href).href})
@@ -9,8 +9,14 @@ function portraitOf(frame){
  const cut=makeCanvas(p.w,p.h),g=cut.getContext('2d')
  const tiny=makeCanvas(96,96),t=tiny.getContext('2d')
  let top=.2,cx=.5
+ let detail=null
  segmenter.onResults(({segmentationMask:mask})=>{
- g.drawImage(mask,0,0,p.w,p.h)
+ if(detail){
+  detail.getContext('2d').drawImage(mask,0,0,detail.width,detail.height)
+  return
+ }
+ g.imageSmoothingQuality="high"
+ g.drawImage(depth?refineSpeaker(frame,mask,depth):mask,0,0,p.w,p.h)
  g.globalCompositeOperation='source-in';g.drawImage(frame,0,0,p.w,p.h)
  t.drawImage(mask,0,0,96,96)
  const pixels=t.getImageData(0,0,96,96).data
@@ -20,7 +26,21 @@ function portraitOf(frame){
  if(hits>4){top=y/96;cx=sum/hits/96;break}
  }
  })
- const input=makeCanvas(320,Math.round(320*p.h/p.w))
+ if(depth&&p.h>p.w*1.3){
+  // A square upper-body view gives hands and hair more model pixels on tall footage.
+  const size=Math.min(640,p.w),y=Math.round((p.h-p.w)*.23)
+  const crop=depth.crop??=makeCanvas(size,size)
+  const ctx=crop.getContext('2d')
+  ctx.filter='contrast(135%) saturate(120%)'
+  ctx.drawImage(frame,0,y,p.w,p.w,0,0,size,size)
+  detail=depth.detail??=makeCanvas(size,size)
+  detail.getContext('2d').clearRect(0,0,size,size)
+  depth.detailY=y
+  await segmenter.send({image:crop})
+  detail=null
+ }
+ const sw=depth?Math.min(p.w,Math.round(960*p.w/Math.max(p.w,p.h))):320
+ const input=makeCanvas(sw,Math.round(sw*p.h/p.w))
  input.getContext('2d').drawImage(frame,0,0,input.width,input.height)
  await segmenter.send({image:input})
  return {cut,top,cx}
@@ -41,9 +61,11 @@ async function reader(file,fps=30){
  input.dispose()
  return originalReader(blob,duration,fps)
  }
- const sink=new M.CanvasSink(track,{poolSize:2}),duration=await input.computeDuration(),offset=await track.getFirstTimestamp()
- return {duration,frame:async t=>{
- const f=await sink.getCanvas(Math.min(Math.max(offset,t),Math.max(offset,duration-.04)))
+ const sink=new M.CanvasSink(track,{poolSize:2})
+ const [duration,offset]=await Promise.all([input.computeDuration(),track.getFirstTimestamp()])
+ const clampTime=t=>Math.min(Math.max(offset,t),Math.max(offset,duration-.04))
+ return {duration,sequence:times=>sink.canvasesAtTimestamps(times.map(clampTime)),frame:async t=>{
+ const f=await sink.getCanvas(clampTime(t))
  if(!f)throw Error('Cannot decode frame at '+t.toFixed(2)+'s.')
  return f.canvas
  },async *frames(times){
@@ -79,14 +101,27 @@ async function art(key){
  return createImageBitmap(files.get(key)||new Blob([Uint8Array.from(atob(key),c=>c.charCodeAt(0))],{type:'image/png'}))
 }
 async function effects({speaker:s,title},count){
+ if(s?.style===506&&s.panels)return panelRenderer(s,count)
+ const depth={}
  const layer=s?.layer?await art(s.layer):null
  const list=title||s?.style===302?(title?.sequence||s?.sequence||[{start:0,file:title?.art||s.layer}]):[]
  const cues=await Promise.all(list.map(async cue=>({...cue,image:await art(cue.file)})))
  return async(c,n)=>{
  const w=c.width,h=c.height,g=c.getContext('2d')
- if(s?.rect){
+ if(s?.style===505||title?.kind===listStyle&&!s?.rect){
+ const person=await portraitOf(c,depth)
+ if(s?.style===505)g.drawImage(layer,0,0,w,h)
+ if(title?.kind===listStyle)g.drawImage(cues[0].image,0,0,w,h)
+ g.drawImage(person.cut,0,0,w,h)
+ if(title?.kind===listStyle)return
+ }else if(s?.rect){
  const copy=makeCanvas(w,h);copy.getContext('2d').drawImage(c,0,0)
- visualPreview(c,copy,layer,s.rect,s.px??.5,s.py??.19)
+ if(s.style===506){
+  const motion=panelMotion(n,count,30)
+  panelFrame(c,copy,[],.19*motion.shift,motion.opacity)
+  g.save();g.globalAlpha=motion.opacity;g.drawImage(layer,0,0,w,h);g.restore()
+ }
+ else visualPreview(c,copy,layer,s.rect,s.px??.5,s.py??.19)
  }else if(s?.poses){
  const person=s.style===401?null:await portraitOf(c)
  const pose=s.poses[Math.min(n,s.poses.length-1)]
@@ -165,6 +200,11 @@ function exportParts(x,fps){
  }).filter(s=>s.end>s.start)
 }
 
+const defaultBrollFrame={fit:'fill',x:50,y:50}
+function sceneFraming(scene){
+ if(scene.layers?.type)return null
+ return scene.framing||defaultBrollFrame
+}
 async function renderRange(i,j,fx,full=false){
  const [from,to]=full?[0,fx.testFrames?Math.min(fx.testFrames,p.editedFrames):fx.sample?Math.min(150,p.editedFrames):p.editedFrames]:fx.window||sceneRange(i,j)
  const fps=full?(fx.fps||exportFormat(p).fps):30
@@ -189,31 +229,60 @@ async function renderRange(i,j,fx,full=false){
  const sound=audio?new M.AudioBufferSource({codec:webm?'opus':'aac',bitrate:160000}):null
  if(sound)output.addAudioTrack(sound)
  const source=await reader(preview?previewSource(p):p.source,fps),draw=await effects(fx,count)
- const schedule=full?p.scenes.filter(s=>s.file).map(s=>({file:s.file,framing:s.layers?.type?null:s.framing,range:sceneRange(s.i,s.j).map(f=>exportFrame(f,fps))})):[]
+ const schedule=full?p.scenes.filter(s=>s.file).map(s=>{
+  const recipe=s.layers?.visual?.recipe
+  // Keep the camera on the original clock through the inset instead of splicing in a 30 fps copy.
+  const panel=!s.layers?.type&&recipe?.style===506&&recipe.inset&&recipe.panels?.length&&recipe.panels.every(key=>files.has(key))?recipe:null
+  return {file:s.file,panel,framing:sceneFraming(s),range:sceneRange(s.i,s.j).map(f=>exportFrame(f,fps))}
+ }):[]
  const times=[]
  if(full){
  for(const {start,end,offset} of exportParts(p,fps)){
  for(let k=start;k<Math.min(count,end);k++)times.push((offset+k-start+.45)/fps)
  }
  }else for(const [a,b,t] of p.kept)for(let k=Math.max(from,Math.round(t));k<Math.min(to,Math.round(t+b-a));k++)times.push(Math.min(b-.001,Math.max(a,a+k-t+.45))/30)
- let active,other,n=0
+ const base=fx.base?{file:fx.base,framing:defaultBrollFrame,range:[0,count]}:null
+ // Only decode camera frames that will actually be drawn.
+ const overlays=new Array(times.length)
+ if(full)for(const shot of schedule){
+  for(let k=Math.max(0,shot.range[0]);k<Math.min(times.length,shot.range[1]);k++)overlays[k]??=shot
+ }
+ const overlayAt=k=>full?overlays[k]:base
+ const cameraTimes=base?[]:schedule.length?times.filter((_,k)=>!overlays[k]||overlays[k].panel):times
+ let active,other,n=0,camera,sequence,panelDraw
+ function clipTime(k){
+  if(other.still)return 0
+  const local=(k-active.range[0]+.45)/fps
+  const start=Math.min(active.framing?.start||0,Math.max(0,other.duration-.04)),span=other.duration-start
+  const loop=active.framing?.end!=='hold'&&active.range[1]-active.range[0]>span*fps+1
+  return loop?start+local%span:Math.min(start+local,Math.max(0,other.duration-.5/fps))
+ }
  try{
  await output.start()
  if(audio){for await(const part of audio.blocks()){fx.signal?.throwIfAborted();await sound.add(part)}sound.close()}
- for await(const f of source.frames(times)){
+ camera=source.frames(cameraTimes)
+ for(;n<times.length;){
  fx.signal?.throwIfAborted()
- const file=full?schedule.find(s=>n>=s.range[0]&&n<s.range[1]):fx.base?{file:fx.base,range:[0,count]}:null
+ const file=overlayAt(n)
+ const f=file&&!file.panel?null:(await camera.next()).value
  if(file?.file!==active?.file||file?.range[0]!==active?.range[0]){
- other?.close();other=file?await reader(file.file,fps):null;active=file
+ await sequence?.return?.().catch(()=>{});sequence=null
+ panelDraw?.dispose()
+ panelDraw=file?.panel?panelRenderer(file.panel,file.range[1]-file.range[0],fps):null
+ other?.close();other=file&&!panelDraw?await reader(file.file,fps):null;active=file
+ if(other?.sequence){
+  // Decode a run of B-roll together instead of seeking from a keyframe for every frame.
+  const stamps=[]
+  for(let k=n;k<times.length&&overlayAt(k)===active;k++)stamps.push(clipTime(k))
+  sequence=other.sequence(stamps)
  }
- // Rounding both scene boundaries can leave a fractional frame beyond the clip.
- // Loop only when the scene is genuinely longer than the media.
+ }
  let frame=f?.canvas
  if(other){
- const local=(n-active.range[0]+.45)/fps
- const start=Math.min(active.framing?.start||0,Math.max(0,other.duration-.04)),span=other.duration-start
- const loop=active.framing?.end!=='hold'&&active.range[1]-active.range[0]>span*fps+1
- frame=await other.frame(other.still?0:loop?start+local%span:Math.min(start+local,Math.max(0,other.duration-.5/fps)))
+ if(sequence){
+  try{frame=(await sequence.next()).value?.canvas}catch{sequence=null}
+ }
+ if(!frame)frame=await other.frame(clipTime(n))
  }
  if(!frame)throw Error('Unable to read the original frame. Check the source file.')
  if(frame){
@@ -222,19 +291,20 @@ async function renderRange(i,j,fx,full=false){
  g.fillStyle='black';g.fillRect(0,0,c.width,c.height)
  g.drawImage(frame,(c.width-frame.width*z)*(fill?framing.x/100:.5),(c.height-frame.height*z)*(fill?framing.y/100:.5),frame.width*z,frame.height*z)
  }
+ if(panelDraw)await panelDraw(c,n-active.range[0])
  if(!full)await draw(c,n)
  const shot=shots.find(s=>s.spans.some(([a,b])=>times[n]>=a&&times[n]<b))
  const transform=shot?shot.apply:grade
  if(transform&&!((shot?.look||look).cameraOnly&&other))g.putImageData(transform(g.getImageData(0,0,c.width,c.height)),0,0)
  captions?.(g,n/fps)
  await video.add(n/fps,1/fps)
- if(++n%15===0&&busy)(fx.report||wait)((fx.sample?'Processing preview · ':preview?'Preparing full cut · ':'Rendering · ')+Math.round(n/count*100)+'%')
+ if(++n%15===0&&(busy||fx.report))(fx.report||wait)((fx.sample?'Processing preview · ':preview?'Preparing full cut · ':'Rendering · ')+Math.round(n/count*100)+'%')
  }
  if(n!==count)throw Error('Original recording could not be decoded completely. Check the source file.')
  video.close();await output.finalize()
  if(fx.disk)return null
  return new Blob([output.target.buffer],{type:webm?'video/webm':'video/mp4'})
- }finally{audio?.close();source.close();other?.close();if(output.state==='started')await output.cancel()}
+ }finally{panelDraw?.dispose();draw.dispose?.();await sequence?.return?.().catch(()=>{});await camera?.return?.().catch(()=>{});audio?.close();source.close();other?.close();if(output.state==='started')await output.cancel()}
 }
 function editXML(x,original=exportFormat(x).fps,meta={},mixed=false){
  const {fps:sourceRate}=exportFormat(x)
@@ -244,9 +314,10 @@ function editXML(x,original=exportFormat(x).fps,meta={},mixed=false){
  const duration=Math.max(1,exportFrame(x.editedFrames,fps))
  const musicRows=[]
  if(x.music){
- const seconds=meta[x.music]?.duration||x.loopSeconds
+ const [start,stop]=songBounds(x,meta[x.music]?.duration||x.loopSeconds)
+ const seconds=stop-start
  const span=seconds>0?Math.max(1,Math.round(seconds*fps)):duration
- for(let at=0;at<duration;at+=span)musicRows.push([x.music,at,Math.min(duration,at+span),0])
+ for(let at=0;at<duration;at+=span)musicRows.push([x.music,at,Math.min(duration,at+span),Math.round(start*fps)])
  }
  const rate='<rate><timebase>'+base+'</timebase><ntsc>'+(ntsc?'TRUE':'FALSE')+'</ntsc></rate>',format='<width>'+w+'</width><height>'+h+'</height><pixelaspectratio>square</pixelaspectratio>'
  function track(rows,audio=false){
@@ -309,6 +380,7 @@ function projectMedia(x){
  if(!layer)return
  if(layer.file)keys.add(layer.file)
  if(layer.art)keys.add(layer.art)
+ for(const media of layer.recipe?.panels||[])keys.add(media)
  for(const cue of layer.sequence||[])if(cue.file)keys.add(cue.file)
  }
  for(const scene of x.scenes){
@@ -328,7 +400,7 @@ function xmlEntries(x,fps=exportFormat(x).fps,meta={}){
  entries.set('captions.srt',new Blob([timedSubtitles(x)]))
  entries.set('media-info.json',new Blob([JSON.stringify(meta,null,2)]))
  entries.set('credits.json',new Blob([JSON.stringify(x.scenes.map(s=>s.credit||s.stock).filter(Boolean),null,2)]))
- entries.set('edit-notes.json',new Blob([JSON.stringify({title:x.title,source:x.source,music:x.music,track:x.track,volume:x.volume,exportFps:fps,subtitles:x.subtitles||null,shots:x.shots,fades:x.fades,color:x.color||null,scenes:x.scenes.map(({i,j,file,layers,note,framing})=>({i,j,file,layers,note,framing}))},null,2)]))
+ entries.set('edit-notes.json',new Blob([JSON.stringify({title:x.title,source:x.source,music:x.music,musicRange:x.musicRange,track:x.track,volume:x.volume,exportFps:fps,subtitles:x.subtitles||null,shots:x.shots,fades:x.fades,color:x.color||null,scenes:x.scenes.map(({i,j,file,layers,note,framing})=>({i,j,file,layers,note,framing}))},null,2)]))
  return entries
 }
 // Stored ZIP entries. Extend only fields that outgrow classic ZIP records.
@@ -458,8 +530,9 @@ async function previewEditedCut(fps,missing){
  wait('Preparing the full cut…')
  let movie
  try{
- const key=JSON.stringify([p.id,p.kept,p.words.map(w=>[w.t,w.cut]),p.scenes.map(s=>[s.file,s.i,s.j,s.framing]),p.music,p.shots,settings,volume,fps])
- movie=previewCache?.key===key?previewCache.movie:await renderRange(0,0,{preview:true,reviewMix:true,...settings,volume,fps,signal:controller.signal},true)
+ const key=reviewMixKey(fps,settings,volume)
+ const mp4=previewCache?.key!==key&&await Mediabunny.canEncodeVideo('avc')&&await Mediabunny.canEncodeAudio('aac')
+ movie=previewCache?.key===key?previewCache.movie:await renderRange(0,0,{preview:true,reviewDraft:mp4,reviewMix:true,...settings,volume,fps,signal:controller.signal},true)
  if(!controller.signal.aborted)previewCache={key,movie}
  }catch(error){
  if(controller.signal.aborted)return

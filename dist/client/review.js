@@ -92,7 +92,7 @@ async function listVersions(){
 }
 const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
 const clock=t=>{const n=Math.floor(t*10);return String(Math.floor(n/600)).padStart(2,'0')+':'+String(Math.floor(n/10)%60).padStart(2,'0')+'.'+n%10}
-let state,spans=[],cuts=[],index=-1,from=-1,to=-1,drag=false,anchor=null,busy=false,offline=false
+let extend=false,state,spans=[],cuts=[],index=-1,from=-1,to=-1,drag=false,anchor=null,busy=false,offline=false
 function status(text,error=false){owner?.status(text,error);$('sync').textContent=text;$('sync').classList.toggle('bad',error)}
 async function update(edit){
  if(busy||!connected()||!ready||edit&&!state)return
@@ -130,7 +130,7 @@ async function update(edit){
  }
  owner?.change(s)
  state=s
- if(edit&&edit.type!=='note')from=to=-1
+ if(edit&&!['note','cut','keep'].includes(edit.type))from=to=-1
  draw()
  }
  if(!busy||edit)status('Synced '+new Date().toLocaleTimeString()+' · r'+state.rev)
@@ -144,12 +144,16 @@ function select(){
  for(const e of $('script').querySelectorAll('.sel'))e.classList.remove('sel')
  if(a>=0)for(let k=a;k<=b;k++)spans[k].classList.add('sel')
  $('cut').disabled=$('keep').disabled=a<0
+ if($('roll'))$('roll').disabled=!embedded&&a<0
+ $('rangeEnd').disabled=a<0
+ if(a<0)extend=false
+ $('rangeEnd').classList.toggle('on',extend)
  $('edit').disabled=a!==b||a<0
  if(!embedded&&['view','comment'].includes(state.access)){
  $('tip').textContent=state.access==='view'?'View only · Tap a word to seek.':'Comment only · Tap a word to seek.'
  return
  }
- $('tip').textContent=a<0?'Click to seek. Drag or shift-click to select words.':(b-a+1)+' selected · '+clock(state.words[a].a)+' – '+clock(state.words[b].b)
+ $('tip').textContent=a<0?'Drag to select words, or tap a word and choose Select end.':(b-a+1)+' selected · '+clock(state.words[a].a)+' – '+clock(state.words[b].b)
 }
 function draw(){
  const {words,log,length}=state
@@ -177,7 +181,12 @@ function draw(){
  }
  const word=node('span',w.t,'word'+(w.cut?' deleted':w.t!==w.original?' changed':'')+(w.cut!==!!w.baseCut||w.t!==(w.baseText??w.original)?' proposed':''))
  word.dataset.i=i;word.title=clock(w.a)+' · '+w.original;word.tabIndex=0
- word.onpointerdown=e=>{if(!e.shiftKey||from<0)from=i;to=i;drag=e.pointerType!=='touch';select();jump(w.a)}
+ word.onpointerdown=e=>{
+ if(e.button)return
+ if(e.pointerType==='mouse')e.preventDefault?.()
+ if(!extend&&(!e.shiftKey||from<0))from=i
+ extend=false;to=i;drag=e.pointerType!=='touch';select();jump(w.a)
+ }
  word.onpointerenter=()=>{if(drag){to=i;select()}}
  word.onkeydown=e=>{if(e.key==='Enter'){if(!e.shiftKey||from<0)from=i;to=i;select();jump(w.a)}}
  if(line.childNodes.length)line.lastChild.append(' ')
@@ -218,9 +227,17 @@ function drawNotes(){
  const item=node('article'),stamp=node('button',clock(n.at)),resolve=node('button',n.done?'Reopen':'Resolve')
  stamp.onclick=()=>jump(n.at);resolve.hidden=!embedded&&['view','comment'].includes(state.access);resolve.onclick=()=>update({type:'resolve',id:n.id})
  item.append(stamp,node('strong',' '+n.name),node('p',n.text),resolve)
+ const asset=n.asset&&{...n.asset,url:route+'/roll/'+n.asset.key}
+ if(asset){
+  const preview=node(asset.type.startsWith('image/')?'img':'video')
+  preview.controls=true;preview.preload='none';preview.loading='lazy'
+  preview.style.cssText='display:block;width:100%;max-height:170px;object-fit:contain;margin:8px 0;border-radius:10px'
+  preview.src=asset.url;item.append(preview)
+ }
  if(embedded){
  const roll=node('button','Add B-roll','noteRoll')
  roll.onclick=()=>{
+ if(asset)return owner.broll(asset.a,asset.b,n.text,asset)
  const i=state.words.findIndex(w=>w.b>n.at)
  const a=i<0?state.words.length-1:i
  let b=a
@@ -272,7 +289,7 @@ $('send').onclick=async()=>{
  if(await update({type:'note',text,at:anchor??now()})){$('body').value='';anchor=null;stash();$('filter').value='Open';drawNotes();tick()}
  $('body').readOnly=false;if($('body').value)status('Comment saved on this tab · retry Send',true)
 }
-$('play').onclick=()=>v.paused?v.play().catch(()=>status('Playback unavailable',true)):v.pause()
+$('play').onclick=()=>v.paused?(v.tryPlay?v.tryPlay():v.play().catch(()=>status('Playback unavailable',true))):v.pause()
 v.addEventListener('play',()=>{$('play').textContent='Pause';const frame=()=>{tick();if(!v.paused&&connected())requestAnimationFrame(frame)};frame()})
 v.addEventListener('pause',()=>{$('play').textContent='Play'})
 v.addEventListener('timeupdate',tick);v.addEventListener('seeked',tick)
@@ -284,6 +301,10 @@ for(const speed of [1,1.1,1.5,2]){
 for(const type of ['cut','keep','edit','undo','reset'])$(type).onclick=()=>{
  const a=Math.min(from,to),b=Math.max(from,to)
  if(!embedded&&['comment','view'].includes(state?.access))return
+ if(local){
+  if(a>=0&&['keep','cut'].includes(type))owner.editWords?.(a,b,type==='cut')
+  return
+ }
  if(type==='reset'&&!confirm('Discard all pending suggestions? Accepted edits will remain.'))return
  if(type==='edit'){
  const text=prompt('Correct word',state.words[a].t)?.trim()
@@ -291,7 +312,7 @@ for(const type of ['cut','keep','edit','undo','reset'])$(type).onclick=()=>{
  }else update({type,a,b})
 }
 events.addEventListener("keydown",e=>{
- if(local||!state||e.target.matches('input,textarea,select,video'))return
+ if(local&&!owner.editWords||!state||e.target.matches('input,textarea,select,video'))return
  if(e.target.matches('button')&&e.key===' ')return
  if(e.key===' '&&!embedded&&!e.isComposing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();if(!e.repeat)$('play').click()}
  if((e.key==='Delete'||e.key==='Backspace'||e.code==='Backspace')&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&!e.isComposing&&!e.target.isContentEditable&&from>=0){
@@ -299,17 +320,40 @@ events.addEventListener("keydown",e=>{
  }
  if(e.key==='Escape'){from=to=-1;select()}
 })
-if(embedded){
- const roll=node('button','Add B-roll');roll.id='roll';roll.title='Use selected words or three seconds from the playhead'
+const end=node('button','Select end')
+end.id='rangeEnd';end.title='Select the first word, then tap here and select the final word.'
+end.onclick=()=>{extend=!extend;select();if(extend)$('tip').textContent='Tap the last word of your selection.'}
+$('edit').before(end)
+{
+ const roll=node('button','Add B-roll');roll.id='roll';roll.title=embedded?'Use selected words or three seconds from the playhead':'Send a visual for approval · 32 MB max'
  roll.onclick=()=>{
  if(!state?.words.length)return
+ if(!embedded){
+  if(state.access!=='suggest'||from<0||busy)return
+  const input=node('input'),a=Math.min(from,to),b=Math.max(from,to),target=route,rev=state.rev
+  input.type='file';input.accept='image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime'
+  input.onchange=async()=>{
+   const f=input.files[0]
+   if(!f||busy||route!==target)return
+   if(f.size>32*1024**2)return status('Choose B-roll up to 32 MB.',true)
+   if(!confirm('Share this visual with everyone on this review link for the editor to approve?'))return
+   busy=true;roll.disabled=true;status('Uploading B-roll…')
+   try{
+    const res=await fetch(target+'/roll?a='+a+'&b='+b+'&rev='+rev,{method:'POST',body:f,headers:{'x-cutroom':'review','x-reviewer':identity(id)}})
+    if(!res.ok)throw Error((await res.json()).error)
+    busy=false
+    if(route===target){$('filter').value='Open';await update();status('B-roll submitted for approval')}
+   }catch(e){status(e.message,true)}finally{busy=false;roll.disabled=false}
+  }
+  input.click();return
+ }
  if(from>=0&&to>=0)return owner.broll(Math.min(from,to),Math.max(from,to))
  const k=state.words.findIndex(w=>w.b>now()),a=k<0?state.words.length-1:k
  let b=a
  while(b+1<state.words.length&&state.words[b+1].b<=now()+3)b++
  owner.broll(a,b)
  }
- $('tip').before(roll)
+ $('cut').parentElement.append(roll)
 }
 if(local){
  state=owner.snapshot
@@ -317,10 +361,12 @@ if(local){
  $('version').textContent=state.version
  $('duration').textContent=clock(state.length)
  $('skip').parentElement.hidden=true
- for(const row of root.querySelectorAll('#transcript .tools'))row.hidden=true
+ $('undo').parentElement.hidden=true
+ $('edit').hidden=true
+ $('cut').hidden=$('keep').hidden=!owner.editWords
  $('comments').innerHTML='<div class="heading"><h2>Private notes</h2></div><slot name="private"></slot>'
  $('tip').textContent='Select words to place B-roll.'
- draw()
+ draw();select()
  return
 }
 const quick=node('button','Comment now')
@@ -344,7 +390,7 @@ document.addEventListener('visibilitychange',refresh)
 refresh()
 }
 function reviewMarkup(){
- return '<main hidden>\n<section id="transcript"><div class="heading"><h2>Transcript</h2><button id="follow" class="on">Follow</button></div>\n<div id="stats"></div><div class="tools"><button id="undo">Undo</button><button id="reset">Restore all</button></div>\n<div id="script"></div>\n<footer><div class="tools"><button id="cut">Cut</button><button id="keep">Keep</button><button id="edit">Correct</button></div><p id="tip">Click to seek. Drag or shift-click to select words.</p></footer></section>\n<div id="center">\n<div class="heading"><b id="version"></b><span id="duration"></span><label><input type="checkbox" id="skip" checked> Skip cuts</label></div>\n<div class="screen"><video id="movie" playsinline controls preload="metadata" controlslist="nodownload"></video></div>\n<div id="rail"><div id="progress"></div><div id="marks"></div><i id="needle"></i></div>\n<div id="transport"><button id="play">Play</button><b id="clock">00:00.0</b><div id="speed"></div></div>\n<div class="legend"><span>Playing</span><span>Cut</span><span>Corrected</span><span>Comment</span></div>\n<details open><summary>History</summary><div id="history"></div></details>\n</div>\n<section id="comments"><div class="heading"><h2>Comments</h2><select id="filter" aria-label="Filter comments"><option>Open</option><option>Resolved</option><option>All</option></select></div>\n<div id="notes"></div>\n<footer><button id="stamp" title="Use current playhead">00:00.0</button><textarea id="body" placeholder="Leave a comment…" maxlength="3000"></textarea><div class="tools"><small>Time locks when you type</small><button id="send">Send</button></div></footer></section>\n</main>'
+ return '<main hidden>\n<section id="transcript"><div class="heading"><h2>Transcript</h2><button id="follow" class="on">Follow</button></div>\n<div id="stats"></div><div class="tools"><button id="undo">Undo</button><button id="reset">Restore all</button></div>\n<div id="script"></div>\n<footer><div class="tools"><button id="cut">Cut</button><button id="keep">Restore</button><button id="edit">Correct</button></div><p id="tip">Click to seek. Drag or shift-click to select words.</p></footer></section>\n<div id="center">\n<div class="heading"><b id="version"></b><span id="duration"></span><label><input type="checkbox" id="skip" checked> Skip cuts</label></div>\n<div class="screen"><video id="movie" playsinline controls preload="metadata" controlslist="nodownload"></video></div>\n<div id="rail"><div id="progress"></div><div id="marks"></div><i id="needle"></i></div>\n<div id="transport"><button id="play">Play</button><b id="clock">00:00.0</b><div id="speed"></div></div>\n<div class="legend"><span>Playing</span><span>Cut</span><span>Corrected</span><span>Comment</span></div>\n<details open><summary>History</summary><div id="history"></div></details>\n</div>\n<section id="comments"><div class="heading"><h2>Comments</h2><select id="filter" aria-label="Filter comments"><option>Open</option><option>Resolved</option><option>All</option></select></div>\n<div id="notes"></div>\n<footer><button id="stamp" title="Use current playhead">00:00.0</button><textarea id="body" placeholder="Leave a comment…" maxlength="3000"></textarea><div class="tools"><small>Time locks when you type</small><button id="send">Send</button></div></footer></section>\n</main>'
 }
 if(document.getElementById('reviewApp')){
  document.getElementById('reviewApp').innerHTML=reviewMarkup()

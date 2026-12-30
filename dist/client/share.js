@@ -1,7 +1,7 @@
 async function changeSummary(x){
  const data={
  Color:[x.color,x.shots||[]],Subtitles:x.subtitles?.enabled?x.subtitles:null,
- Music:x.music?[x.music,x.volume,x.duck,x.fades]:null,
+ Music:x.music?[x.music,x.musicRange,x.volume,x.duck,x.fades]:null,
  Timing:x.kept,
  Typography:x.scenes.filter(s=>s.layers?.type).map(s=>[s.i,s.j,s.layers.type.kind,s.layers.type.custom,s.layers.type.level,s.layers.type.back]),
  Visuals:x.scenes.filter(s=>s.layers?.visual&&!types.includes(s.kind)&&s.kind!=='Uploaded B-roll').map(s=>[s.i,s.j,s.layers.visual.kind,s.layers.visual.art]),
@@ -57,13 +57,14 @@ function currentReview(records){
  const script=renderScript(p)
  const name='D'+((p.draftCount||0)+1)
  const draft={name,draft:true,pending:true,parts:p.kept,script,length:p.editedFrames/30,notes:[]}
- $('main').innerHTML='<section><small>04 / Review</small><h2>'+esc(p.title)+'</h2><select id="versions" aria-label="Review history"></select><p id="renderStatus"></p>'+player()+'</section><section><small>Current edit</small><h2>Share a draft</h2><p>Reviewers can suggest cuts, correct words and leave timed comments. You decide when to apply their edits.</p><div class="row" style="margin:16px 0"><span id="shareSlot" hidden></span></div><p id="draftSummary"></p><p>The player shows the camera cut. Sharing adds ready scenes and saved effects to a lightweight copy.</p><hr><div id="notes"></div></section>'
+ $('main').innerHTML='<section><small>04 / Review</small><h2>'+esc(p.title)+'</h2><select id="versions" aria-label="Review history"></select><p id="renderStatus"></p>'+player()+'</section><section><small>Current edit</small><h2>Share a draft</h2><p>Reviewers can suggest cuts, correct words and leave timed comments. You decide when to apply their edits.</p><div class="row" style="margin:16px 0"><span id="shareSlot" hidden></span></div><p id="draftSummary"></p><p>The working preview includes your saved music and ready B-roll. Publish a revision to update a shared link.</p><hr><div id="notes"></div></section>'
  $('versions').add(new Option('Current edit · '+time(draft.length),'current'))
  for(const r of records)$('versions').add(new Option((r.draft?'Draft ':'Export ')+r.name+' · '+versionSize(r.name),r.name))
  $('versions').onchange=()=>{$('player').pause();viewing=$('versions').value;reviewScreen()}
- $('renderStatus').textContent='Camera cut · '+script.length+' words'
+ $('renderStatus').textContent='Working edit · '+script.length+' words'
  draft.warning=missing?missing+' unfinished scene'+(missing===1?' uses':'s use')+' camera footage.':''
  $('draftSummary').textContent=draft.warning||'No final export needed.'
+ $('player').timeline=cutMap()
  notes(false);attachSharing(draft);addFinishStep();ownerReview(draft)
  if(!script.length){$('shareRender').disabled=true;$('draftSummary').textContent='Keep at least one timed word on Page 1 to share this cut.'}
 }
@@ -71,7 +72,8 @@ async function prepareDraft(record,info,signal){
  if(p.scenes.some(s=>s.stale&&words(s.i,s.j)))throw Error('Reapply the flagged scene on Page 1 before sharing.')
  const x=structuredClone(p)
  info.textContent='Preparing review video…'
- const blob=await renderRange(0,0,{preview:true,reviewDraft:true,signal,report:t=>info.textContent=t},true)
+ const mix=reviewMixJobs.get(record)
+ const blob=mix&&mix.key===reviewMixKey()?await waitForReviewMix(mix,info,signal):await renderRange(0,0,{preview:true,reviewDraft:true,signal,report:t=>info.textContent=t},true)
  signal.throwIfAborted()
  await requireSpace(blob.size)
  const filename=record.name+'.mp4'
@@ -214,7 +216,7 @@ function attachSharing(record){
  body.append(el('p','Where should reviewers see this version?'),choices)
  }
  const role=el('select');role.id='reviewAccess'
- for(const [id,label] of [['suggest','Suggest edits and comment'],['comment','Comment only'],['view','View only']])role.add(new Option(label,id))
+ for(const [id,label] of [['suggest','Suggest cuts, upload B-roll and comment'],['comment','Comment only'],['view','View only']])role.add(new Option(label,id))
  const field=el('label','Access for this version ');field.append(role);body.append(field)
  const hint=el('p')
  body.append(hint)
@@ -254,7 +256,7 @@ function attachSharing(record){
  if(wasPending&&!record.pending&&p?.id===project&&page===4)go(4)
  role.disabled=choices.disabled=false;close.disabled=false;close.textContent='Close';throw e
  }
- d.close()
+ d.close();d.remove()
  if(wasPending&&p?.id===project&&page===4){go(4);$('shareRender').click()}
  else{reviewScreen();$('shareRender').click()}
  })
